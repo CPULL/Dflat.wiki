@@ -10,7 +10,7 @@
 | `r32` `r64` `r128` | IEEE floating-point numbers (`r128` software-emulated) |
 | `dec` | Fixed-point number, 32 + 32 bits |
 | `byte` | Alias of `u8` |
-| `int` `uns` `real` | Target-dependent aliases for small targets; not allowed in `dfoot` |
+| `int` `uns` `real` | Target-dependent aliases for targets; not allowed in `dfoot` useful to force a specific size for global types of data or registers |
 
 - **Native Size**: A single compiler option sets the native size used by `int`, `uns`, `real`, and unsuffixed literals. This can force a size either below or above the physical CPU's native word size.
 - Numbers are **not nullable** unless explicitly declared with a question mark (`type?`).
