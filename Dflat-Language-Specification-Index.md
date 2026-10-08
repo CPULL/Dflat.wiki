@@ -1,37 +1,34 @@
-Types, Built in Types, Nulls
+[Types, Built-in Types, and Literals](Types,-Built‐in-Types,-and-Literals)
+What are the basic types?
 
-Variables declaration
+[Nulls](nulls)
+OK, something is not there. How it works?
 
-Scopes
+Variables, Constants, and Scopes
 
-Statements:
+Control Flow (If, Switch, and Switch Expressions)
 
-Control flow (if)
-Switch and Switch expression
-While
-
+Loops (While, For)
 
 Functions and Parameters
-
 
 Date, Time, Clocks, and Lapses
 
 Strings and Formatting
 
-Literals
+[Collections](Collections)
+When things need to stay together.
 
-Collections
+Namespaces, Imports, and Aliases
 
-Program and Libraries
-
-Namespaces, imports, aliases
+Program and Library Structure
 
 Classes and Traits
 
-Ownership
+Ownership and Memory Model
 
-Pointers
+Pointers and Volatile
 
-Standard library
+Standard Library
 
-Toolset (compiler and IDE)
+Toolset (Compiler and IDE)
