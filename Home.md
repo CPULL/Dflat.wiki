@@ -4,7 +4,7 @@ File Extension: `.df`
 
 Design: C#-like syntax, Rust memory model, targeting high performance and supporting all architectures, from microcontrollers to supercomputers.
 
-![Dflat Logo](Logo.png)
+![Dflat Logo](https://raw.githubusercontent.com/Dflat/blob/main/Logo.png)
 
 [Description of the language](Description-of-the-language)
 
