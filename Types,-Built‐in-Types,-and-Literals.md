@@ -89,6 +89,18 @@ Check [Collections](collections) for the whole description.
 
 ## 2.4 Characters and Strings
 
+a `char` is holding a single unicode character. The layout is utf-32.<br>
+Character literals are defined with single quotes: `'`<br>
+`char a = 'a'`
+
+a `string` is a [collection](collections) of characters.<br>
+They start with a double quote and end with a double quote (`"`)
+
+If a string is null then it is equivalent to an empty string and vice versa.
+
+Strings have a full formatting system `string str = $"Your {name} has the color {color.toStr(localeColorNames)}"` (interpolation) that can be used to construct strings with maximum efficiency.
+
+
 | Literal | Type |
 |---|---|
 | `'a'` | `char`: one 32-bit Unicode code point |
