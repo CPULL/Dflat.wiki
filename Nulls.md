@@ -41,8 +41,9 @@ myClass ??= MyClassConstructor(); // Initialize the class if it was null
 ```
 ### Null-safe navigation
 ```
-string userName = user?.Profile?.Name ?? "John Doe"; // user?.Profile?.Name evaluates safely if user/Profile is null and defaults to John Doe if any of the steps are null
+string userName = user?.Profile?.Name ?? "John Doe";
 ```
+`user?.Profile?.Name` evaluates safely if user/Profile is null and defaults to `John Doe` if any of the steps are null
 
 ### Enforce unwrap mechanism (for nullable types / weak references)
 ```
