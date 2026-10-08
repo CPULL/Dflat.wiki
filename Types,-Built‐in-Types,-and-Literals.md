@@ -4,7 +4,7 @@
 
 | Type | Description |
 |---|---|
-| `i8` `i16` `i32` `i64` `i128` `i256` | Signed integers (`i128`/`i256` software-emulated for now) |
+| `i8` `i16` `i32` `i64` `i128` `i256` | Signed integers (the ones not supported in hardware are software emulated, on very small architecture more than 4 bytes values may be not available also via software) |
 | `u8` `u16` `u32` `u64` `u128` `u256` | Unsigned integers |
 | `r16` | IEEE 754 binary16 (GPU half-precision) |
 | `r32` `r64` `r128` | IEEE floating-point numbers (`r128` software-emulated) |
