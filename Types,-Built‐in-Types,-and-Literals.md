@@ -57,6 +57,8 @@ A signed 64-bit type where the raw underlying value is computed as `value × 8 +
 - GUIDs are platform-specific and defined by the Entity Framework layer.
 - Lengths and default collection indices are `u64` across all data structures.
 
+Check [Collections](collections) for the whole description.
+
 ---
 
 ## 2.3 Number Literals
@@ -69,9 +71,9 @@ A signed 64-bit type where the raw underlying value is computed as `value × 8 +
 | `123ul` | `u64` |
 | `123s` / `123us` | `i16` / `u16` |
 | `123b` | `byte` (`u8`) |
-| `1.5` | Native real |
+| `1.5` | Native real. If the architecture is 64 bits, it will go on r64, if it is 32 bits, then it will use r32 |
 | `1.5f`, `2f` | `r32` |
-| `6.022e23` | Native real |
+| `6.022e23` | Native real. If the architecture is 64 bits, it will go on r64, if it is 32 bits, then it will use r32 |
 | `0x1F` | Hexadecimal literal. Size is determined by the smallest type fitting the digits (1–2 digits $\rightarrow$ 8-bit, 3–4 $\rightarrow$ 16-bit, 5–8 $\rightarrow$ 32-bit, 9–16 $\rightarrow$ 64-bit), zero-filled, and widened further if needed. Signed by default; add a `u` suffix for unsigned |
 | `0b1010` | Binary literal, following the exact same sizing rules as hexadecimal |
 | `1_000_000` | Digit separator using underscores for readability |
