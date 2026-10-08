@@ -1,84 +1,84 @@
 ## Types, Built-in Types, and Literals
 
-### 3. Built-in Types[cite: 1]
+### 3. Built-in Types
 
 | Type | Description |
 |---|---|
-| `i8` `i16` `i32` `i64` `i128` `i256` | signed integers (`i128`/`i256` software-emulated for now)[cite: 1] |
-| `u8` `u16` `u32` `u64` `u128` `u256` | unsigned integers[cite: 1] |
-| `r16` | IEEE 754 binary16 (GPU half)[cite: 1] |
-| `r32` `r64` `r128` | IEEE floats (`r128` software-emulated)[cite: 1] |
-| `dec` | fixed-point, 32 + 32 bits[cite: 1] |
-| `byte` | alias of `u8`[cite: 1] |
-| `int` `uns` `real` | target-dependent aliases; for small targets; not allowed in `dfoot`[cite: 1] |
+| `i8` `i16` `i32` `i64` `i128` `i256` | Signed integers (`i128`/`i256` software-emulated for now) |
+| `u8` `u16` `u32` `u64` `u128` `u256` | Unsigned integers |
+| `r16` | IEEE 754 binary16 (GPU half-precision) |
+| `r32` `r64` `r128` | IEEE floating-point numbers (`r128` software-emulated) |
+| `dec` | Fixed-point number, 32 + 32 bits |
+| `byte` | Alias of `u8` |
+| `int` `uns` `real` | Target-dependent aliases for small targets; not allowed in `dfoot` |
 
-- **Native size**: one compiler option sets the native size used by `int` / `uns` / `real` and by unsuffixed literals. It can force a size below or above the CPU's own[cite: 1].
-- Numbers are **not nullable** unless declared `type?`[cite: 1].
+- **Native Size**: A single compiler option sets the native size used by `int`, `uns`, `real`, and unsuffixed literals. This can force a size either below or above the physical CPU's native word size.
+- Numbers are **not nullable** unless explicitly declared with a question mark (`type?`).
 
-### 3.2 Other scalars[cite: 1]
+### 3.2 Other Scalars
 
 | Type | Description |
 |---|---|
-| `bool` | true / false[cite: 1] |
-| `char` | 32-bit Unicode code point[cite: 1] |
-| `date` | 64-bit, ms since 1 Jan 1970 UTC; null = minimum value[cite: 1] |
-| `clock` | u64 monotonic counter, 0.1 ns, from `GetClock()`; intervals only; `GetClock()` never returns 0; null = 0[cite: 1] |
-| `lapse` | difference between two dates or two clocks (3.3)[cite: 1] |
-| `addr` | an address as a number; size from the target definition (64-bit by default, 16 on C64), stored in the most efficient way; comparison and transmute only, arithmetic through pointer methods (15.1); prints as hex in groups of 4 digits separated by spaces[cite: 1] |
+| `bool` | Boolean value (`true` or `false`) |
+| `char` | 32-bit Unicode code point |
+| `date` | 64-bit value representing milliseconds elapsed since January 1, 1970 UTC; `null` represents the minimum value |
+| `clock` | Unsigned 64-bit monotonic counter with 0.1 ns resolution, retrieved via `GetClock()`. Used strictly for measuring intervals; `GetClock()` never returns `0`, and `null` evaluates to `0` |
+| `lapse` | Represents the signed difference between two dates or two clocks (Section 3.3) |
+| `addr` | A raw memory address stored as a number. Its size is defined by the target architecture (64-bit by default, 16-bit on a C64). Supports comparison and transmute operations only; standard arithmetic must be performed through pointer methods. When printed, values format as hex grouped in 4-digit blocks separated by spaces |
 
-### 3.3 `lapse`[cite: 1]
+### 3.3 `lapse`
 
-Signed 64-bit; raw value = `value × 8 + code`[cite: 1].
+A signed 64-bit type where the raw underlying value is computed as `value × 8 + code`.
 
 | Code (bits 2-1-0) | Meaning | Range |
 |---|---|---|
-| `000` | null | —[cite: 1] |
-| `010` | date lapse, ms | ±36 million years[cite: 1] |
-| `011` | clock lapse, 0.1 ns | ±3.6 years[cite: 1] |
-| `100` | year lapse | beyond ±36M years[cite: 1] |
-| `111` | clock lapse overflow | —[cite: 1] |
+| `000` | Null | — |
+| `010` | Date lapse (milliseconds) | ±36 million years |
+| `011` | Clock lapse (0.1 nanoseconds) | ±3.6 years |
+| `100` | Year lapse | Beyond ±36 million years |
+| `111` | Clock lapse overflow | — |
 
-- `date − date` → date lapse; `clock − clock` → clock lapse[cite: 1].
-- Mixed units convert to date lapse, rounding away from zero. Null propagates[cite: 1].
-- Lapses format as numbers in their own unit[cite: 1].
+- `date − date` produces a date lapse; `clock − clock` produces a clock lapse.
+- Mixed units automatically convert to a date lapse, rounding away from zero. Null values propagate.
+- Lapses format directly as numbers in their respective base units.
 
-### 3.4 Composite and collection types[cite: 1]
+### 3.4 Composite and Collection Types
 
 | Type | Description |
 |---|---|
-| `vec<N, T>` | fixed size, contiguous (arrays are vectors)[cite: 1] |
-| `list<T>` | growable, counted B-tree, O(log n) insert/remove[cite: 1] |
-| `map<K, V>` | sorted (B-tree)[cite: 1] |
-| `hmap<K, V>` | hash map[cite: 1] |
-| tuple | `(i32, string)` or `(i32 val, string name)`; **at least 2 elements**[cite: 1] |
-| `string` | UTF-8 text (13)[cite: 1] |
-| `dfoot` | Dflat Fast Open Objects Tree (12.3)[cite: 1] |
+| `vec<N, T>` | Fixed-size, contiguous vector (arrays are vectors) |
+| `list<T>` | Growable, counted B-tree collection providing $O(\log n)$ insertion and removal |
+| `map<K, V>` | Sorted B-tree map |
+| `hmap<K, V>` | Hash map |
+| Tuple | Unnamed or named tuples like `(i32, string)` or `(i32 val, string name)`. Must contain **at least 2 elements** |
+| `string` | UTF-8 encoded text |
+| `dfoot` | Dflat Fast Open Objects Tree |
 
-- GUID is defined by the EF layer, platform-specific[cite: 1].
-- Lengths and default indexes are `u64` everywhere[cite: 1].
+- GUIDs are platform-specific and defined by the Entity Framework layer.
+- Lengths and default collection indices are `u64` across all data structures.
 
 ---
 
-## 2.3 Number literals[cite: 1]
+## 2.3 Number Literals
 
 | Literal | Type |
 |---|---|
-| `123` | native signed integer[cite: 1] |
-| `123u` | `u32`[cite: 1] |
-| `123l` | `i64`[cite: 1] |
-| `123ul` | `u64`[cite: 1] |
-| `123s` / `123us` | `i16` / `u16`[cite: 1] |
-| `123b` | `byte` (`u8`)[cite: 1] |
-| `1.5` | native real[cite: 1] |
-| `1.5f`, `2f` | `r32`[cite: 1] |
-| `6.022e23` | native real[cite: 1] |
-| `0x1F` | hex; size = smallest type holding the digits (1–2 → 8 bit, 3–4 → 16, 5–8 → 32, 9–16 → 64), zero-filled, widened further if needed; signed; `u` suffix for unsigned[cite: 1] |
-| `0b1010` | binary, same rules as hex[cite: 1] |
-| `1_000_000` | `_` digit separator[cite: 1] |
+| `123` | Native signed integer |
+| `123u` | `u32` |
+| `123l` | `i64` |
+| `123ul` | `u64` |
+| `123s` / `123us` | `i16` / `u16` |
+| `123b` | `byte` (`u8`) |
+| `1.5` | Native real |
+| `1.5f`, `2f` | `r32` |
+| `6.022e23` | Native real |
+| `0x1F` | Hexadecimal literal. Size is determined by the smallest type fitting the digits (1–2 digits $\rightarrow$ 8-bit, 3–4 $\rightarrow$ 16-bit, 5–8 $\rightarrow$ 32-bit, 9–16 $\rightarrow$ 64-bit), zero-filled, and widened further if needed. Signed by default; add a `u` suffix for unsigned |
+| `0b1010` | Binary literal, following the exact same sizing rules as hexadecimal |
+| `1_000_000` | Digit separator using underscores for readability |
 
-- Suffixes are case-insensitive[cite: 1].
-- Unsuffixed literals take the native size of the target (or the size forced by the native-size compiler option, 3.1). A value that doesn't fit takes the smallest wider type that does (`300` on an 8-bit target → `i16`)[cite: 1].
-- Reals fit by range only (precision loss accepted). On a CPU without FPU the native real is the smallest defined one (`r16`)[cite: 1].
-- Literals adapt to the declared type; a value that doesn't fit is a compile error[cite: 1].
-- `0x00000000DEADBEEF` is a 64-bit value; hex and binary always describe raw bits[cite: 1].
-- A literal transmuted to a pointer is zero-extended to the pointer size: `[*i32]0xA0000`[cite: 1].
+- Literal suffixes are case-insensitive.
+- Unsuffixed numeric literals adopt the native size of the target environment (or the size enforced by the native-size compiler option). If a literal value does not fit, it automatically promotes to the smallest wider type that can accommodate it (e.g., writing `300` on an 8-bit target promotes it to `i16`).
+- Real literals fit based entirely on range constraints (minor precision loss is accepted). On CPUs lacking a hardware FPU, the native real type defaults to the smallest defined real format (`r16`).
+- Literals adapt cleanly to any explicitly declared target type; assigning a literal value that fails to fit results in a compile-time error.
+- Hexadecimal and binary literals always describe raw underlying bit patterns (e.g., `0x00000000DEADBEEF` is strictly treated as a 64-bit value).
+- Any literal transmuted directly to a pointer type is zero-extended to match the target pointer size: `[*i32]0xA0000`.
