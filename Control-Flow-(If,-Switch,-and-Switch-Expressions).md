@@ -49,6 +49,7 @@ switch specialCases {
 
 ### Switch Expressions
 Yielding values directly from a switch expression. Switch expressions are done with the `?` symbol.
+Then the values of the variable are compared to the cases, and the final value (or evaluated expression) is returned.
 
 ```
 string status = statusCode ? {
