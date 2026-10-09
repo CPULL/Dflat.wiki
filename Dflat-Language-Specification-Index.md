@@ -8,7 +8,7 @@ Variables, Constants, and Scopes
 
 [Control Flow (If, Switch, and Switch Expressions)](Control-Flow-(If,-Switch,-and-Switch-Expressions))
 
-[Loops (For, While)](Loops (For, While))
+[Loops (For, While)](Loops-(For,-While))
 
 Functions and Parameters
 
