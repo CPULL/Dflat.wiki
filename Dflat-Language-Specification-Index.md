@@ -6,7 +6,7 @@ OK, something is not there. How it works?
 
 Variables, Constants, and Scopes
 
-Control Flow (If, Switch, and Switch Expressions)
+[Control Flow (If, Switch, and Switch Expressions)](Control-Flow-(If,-Switch,-and-Switch-Expressions))
 
 Loops (While, For)
 
