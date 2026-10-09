@@ -72,5 +72,5 @@ string today = $"{now:yyyyMMdd}"
 ```
 and with `toStr()`:
 ```
-string today = Root.Noew().toStr("yyyyMMdd")
+string today = Root.Now().toStr("yyyyMMdd")
 ```
