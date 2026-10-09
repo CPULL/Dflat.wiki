@@ -33,7 +33,7 @@ The `for` loop in Dflat heavily relies on ranges and iterators rather than tradi
     ```
     for u16 i = 0..=100 step i += 2 { }
     ```
-*   **Decreasing on numeric value is done by simply inverting the range ends.
+*   **Decreasing on numeric value** is done by simply inverting the range ends.
     ```
     for u8 i = 10..=1 { }
     ```
@@ -51,5 +51,18 @@ Dflat provides precise control over loop execution using standard keywords and l
 *   **Break:** Exits the innermost loop immediately. It can optionally target a specific label to break out of nested loops (e.g., `break Found` to exit to the `#Found#` label). 
 *   **Jump:** Explicitly jumps to a defined label (e.g., `jump #retry#`). Jumps are strictly limited to the same block or an outer block; jumping into an inner block is prohibited.
 *   **Validation:** Using `break` or `continue` outside of a loop results in a compile error.
+
+```
+for i32 i = 0..max {
+  for i32 x = 0..w {
+    for i32 y = 0..h {
+      if y > x break
+      if i == y * x break outside
+  }
+ }
+#outside#
+}
+```
+
 
 Labels in Dflat are defined by wrapping a name in hashtags (e.g., `#name#`), must contain no spaces, and require at least one letter.
