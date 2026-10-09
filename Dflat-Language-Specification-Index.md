@@ -1,35 +1,35 @@
-## Types and Literals
+### Types and Literals
 What are the basic types?<br>
 [Types, Built-in Types, and Literals](Types,-Built‐in-Types,-and-Literals)
 
-## Nulls
+### Nulls
 OK, something is not there. How it works?<br>
 [Nulls](nulls)
 
-## Variables, Constants, and Scopes
+### Variables, Constants, and Scopes
 Where I store my data? Where it is visible?<br>
 [Variables, Constants, and Scopes](Variables,-Constants,-and-Scopes)
 
-## Control Flow
+### Control Flow
 What if this is like that?<br>
 [Control Flow (If, Switch, and Switch Expressions)](Control-Flow-(If,-Switch,-and-Switch-Expressions))
 
-## Loops
+### Loops
 OK, let's do this for a while...<br>
 [Loops (For, While)](Loops-(For,-While))
 
-## Functions and Parameters
+### Functions and Parameters
 How I pass some work to do and get the result back?<br>
 [Functions and Parameters](Functions-and-Parameters)
 
-## Date, Time, Clocks & Lapses
+### Date, Time, Clocks & Lapses
 Date, Time, Clocks, and Lapses<br>
 
-## Strings and Formatting
+### Strings and Formatting
 Writing is easy, no strings attached.<br>
 [Strings and Formatting](Strings-and-Formatting)
 
-## Collections
+### Collections
 When things need to stay together.<br>
 [Collections](Collections)
 
