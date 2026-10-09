@@ -58,12 +58,12 @@ applied[cite: 1].
 *   **`f`**: Fractions of a second (e.g., `ff` for hundredths, `fff` for milliseconds).
 *   **`F`**: Fractions of a second, but trailing zeros are omitted.
 
-*   **`w`**: Week[cite: 1].
-*   **`q`**: Quarter[cite: 1].
-*   **`i`**: ISO week[cite: 1].
-*   **`r`**: ISO year[cite: 1].
-*   **`e`**: Day of the year (fixed to 3 characters wide)[cite: 1].
-*   **`j`**: Day of the week[cite: 1].
+*   **`w`**: Week.
+*   **`q`**: Quarter.
+*   **`i`**: ISO week.
+*   **`r`**: ISO year.
+*   **`e`**: Day of the year (fixed to 3 characters wide).
+*   **`j`**: Day of the week.
 
 Formatting works in the same way in interpolated strings:
 ```
