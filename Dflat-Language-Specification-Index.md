@@ -14,7 +14,7 @@ Functions and Parameters
 
 Date, Time, Clocks, and Lapses
 
-[Strings and Formatting](Strings and Formatting)
+[Strings and Formatting](Strings-and-Formatting)
 
 [Collections](Collections)
 When things need to stay together.
