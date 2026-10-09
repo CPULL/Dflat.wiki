@@ -24,7 +24,7 @@
 | `date` | 64-bit value representing milliseconds elapsed since January 1, 1970 UTC; `null` date is represented by the minimum value |
 | `clock` | Unsigned 64-bit monotonic counter with 0.1 ns resolution, retrieved via `GetClock()`. Used strictly for measuring intervals; `GetClock()` never returns `0`, and `null` evaluates to `0` |
 | `lapse` | Represents the signed difference between two dates or two clocks (Section 3.3) |
-| `addr` | A raw memory address stored as a number. Its size is defined by the target architecture (64-bit by default, 16-bit on a C64). Supports comparison and transmute operations only; standard arithmetic must be performed through pointer methods. When printed, values format as hex grouped in 4-digit blocks separated by spaces<br> You can think of `addr` as something like the value of a `void*` (in Dflat `void*` is `*byte`).<br> **Under review**: `addr` as the generic pointer base (base, size, cursor), castable to a bare cursor when needed. See [pointers](pointers) |
+| `addr` | Native type holding an address as a number; size defined by the target architecture (64-bit by default on moder architectures, 16 on C64).<br>Supports comparison and transmute operations only; standard arithmetic must be performed through pointer methods. Cannot be dereferenced. Formats as hex in groups of 4 digits separated by spaces; `null` is `0` (unmapped address). Transmuting an `addr` to a pointer will make the pointer to be `unsafe`. See [pointers](pointers) |
 
 ### 3.3 `lapse`
 
