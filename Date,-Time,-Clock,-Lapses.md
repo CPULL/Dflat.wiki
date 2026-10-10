@@ -5,7 +5,7 @@ Used to represent a point in time, uses the same Unix timestamp format and base 
 - 64-bit signed, milliseconds since 1 Jan 1970 UTC.
 - A null date is represented by the minimum i64 value.
 - A date does not have information about timezones
-- It can be formatted in a similar way of C#, full details are in [Strings](strings)
+- It can be formatted in a similar way of C#, full details are in [Strings / Formatting Dates](Strings-and-Formatting#date-formatting)
 
 ```
 date today = Root.Now()
