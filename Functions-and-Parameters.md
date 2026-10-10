@@ -32,7 +32,7 @@ Functions are declared using the `fun` keyword, the return type(s), followed by 
 - **Copied Parameter** Native data types (such as integers, reals, chars, bools, enums, and pointers) are copied when defined normally.<br>
 All non class variables are passed by value: `fun f(i32 x)` x is passed by value
 
-Definition: `fun f(i32 param)` Usage `f(value)`
+Definition: `fun f(i32 param)` Usage: `f(value)`
 
 For object class instances, allows the caller to choose to copy the object by marking it with an exclamation mark as `obj!`.   
 ```
@@ -41,24 +41,38 @@ f(obj!)
 ```
 The `obj!` notation, will create a copy of `obj` that will be passed to the function body.
 
-Definition: `fun f(MyClass param!)` Usage `f(myClass!)`
+Definition: `fun f(MyClass param!)` Usage: `f(myClass!)`
 
 - **Read-Only References**
-Definition: `fun f(&i32 param)` Usage `f(value)`
- (f(&i32 x) or f(Item o)): Passes native data or objects by reference or as borrowed instances in a read-only manner.   Writable Reference (f((&)i32 x) or f((&)Item o) ): Passes native data or objects by reference or as borrowed instances with read and write permissions, which requires the caller to explicitly prefix the argument with (&).   Volatile Read-Only (f(volatile &i32 x) / pointers): Defines a parameter as volatile and read-only, ensuring every access goes directly to memory without compiler caching.   Ownership Move (f(->Item o)): Transfers ownership of an object into the function, requiring the caller to explicitly mark the argument with ->. 
+Definition: `fun f(&i32 param)` `fun f(AClass obj)` (objects are passed by read-only reference by default) Usage: `f(value)`
+Passes native data or objects by reference or as borrowed instances in a read-only manner. The function body **cannot** modify the object.
+
+- **Writable Reference**
+Definition: `fun f((&)i32 param)` `fun f((&)AClass obj)`  Usage: `f((&)value)`
+Passes native data or objects by reference or as borrowed instances with read and write permissions, which requires the caller to explicitly prefix the argument with `(&)`.
+The function body **can** modify the object.
+
+- **Volatile Read-Only**
+Definition: `fun f(volatile &i32 param)`  Usage: `f(&value)`
+Defines a parameter as volatile and read-only, ensuring every access goes directly to memory without compiler caching.
+
+- **Ownership Move**
+Definition> `fun f(->Item obj)` Usage: `f(->obj)`
+Transfers ownership of an object into the function, requiring the caller to explicitly mark the argument with `->`.
+The function body becomes the owner of the object and can even destroy it, the caller should not make any assumption regarding the object passed with onwership transfer.
 
 
 ### Default Values and Named Arguments
-- **Default Values**: Optional parameters can specify default values using `=`. Parameters with defaults must appear after required parameters.
+- **Default Values**: Optional parameters can specify default values using `=`. Parameters with defaults must appear after required parameters, unless there is no call ambiguity.
 - **Named Arguments**: Arguments can be passed explicitly by name, allowing out-of-order arguments or skipping optional parameters.
 
 ```dflat
-fn Connect(string host = "localhost", u16 port = 80, bool secure = false) {
+fun bool Connect(string host = "localhost", u16 port = 80, bool secure = false) {
     // ...
 }
 
 // Usage with named arguments
-Connect(port: 443, secure: true);
+Connect(port: 443, secure: true)
 ```
 
 ### Variadic Arguments
@@ -72,7 +86,10 @@ fn LogAll(string level, ...string messages) {
 }
 ```
 
-### Generic Functions
+it is equivalent to passing a collection of items.
+
+
+### Generic Functions ???
 Functions can be parameterized over types using angle brackets (`<T>`), supporting type constraints and inference.
 
 ```dflat
@@ -80,8 +97,8 @@ fn Max<T>(T a, T b) -> T where T : Comparable {
     return a > b ? a : b;
 }
 ```
-
-### Closures and Lambdas
+ 
+### Closures and Lambdas ???
 Anonymous functions and lambda expressions can be assigned to variables or passed as arguments, capturing variables from the enclosing scope.
 
 ```dflat
