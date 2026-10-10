@@ -30,7 +30,10 @@ Functions are declared using the `fun` keyword, the return type(s), followed by 
 ### Parameters
 
 - **Copied Parameter** Native data types (such as integers, reals, chars, bools, enums, and pointers) are copied when defined normally.<br>
-All non class variables are passed by value: `fun f(i32 x)` x is passed by value<br>
+All non class variables are passed by value: `fun f(i32 x)` x is passed by value
+
+Definition: `fun f(i32 param)` Usage `f(value)`
+
 For object class instances, allows the caller to choose to copy the object by marking it with an exclamation mark as `obj!`.   
 ```
 Item obj
@@ -38,8 +41,11 @@ f(obj!)
 ```
 The `obj!` notation, will create a copy of `obj` that will be passed to the function body.
 
+Definition: `fun f(MyClass param!)` Usage `f(myClass!)`
 
- Read-Only Reference (f(&i32 x) or f(Item o)): Passes native data or objects by reference or as borrowed instances in a read-only manner.   Writable Reference (f((&)i32 x) or f((&)Item o) ): Passes native data or objects by reference or as borrowed instances with read and write permissions, which requires the caller to explicitly prefix the argument with (&).   Volatile Read-Only (f(volatile &i32 x) / pointers): Defines a parameter as volatile and read-only, ensuring every access goes directly to memory without compiler caching.   Ownership Move (f(->Item o)): Transfers ownership of an object into the function, requiring the caller to explicitly mark the argument with ->. 
+- **Read-Only References**
+Definition: `fun f(&i32 param)` Usage `f(value)`
+ (f(&i32 x) or f(Item o)): Passes native data or objects by reference or as borrowed instances in a read-only manner.   Writable Reference (f((&)i32 x) or f((&)Item o) ): Passes native data or objects by reference or as borrowed instances with read and write permissions, which requires the caller to explicitly prefix the argument with (&).   Volatile Read-Only (f(volatile &i32 x) / pointers): Defines a parameter as volatile and read-only, ensuring every access goes directly to memory without compiler caching.   Ownership Move (f(->Item o)): Transfers ownership of an object into the function, requiring the caller to explicitly mark the argument with ->. 
 
 
 ### Default Values and Named Arguments
@@ -90,3 +96,36 @@ Multiple functions may share the same identifier provided their parameter signat
 - `inline`: Hints to the compiler to inline the function body at call sites.
 - `pure`: Marks functions as side-effect-free (deterministic outputs dependent solely on inputs).
 - `unsafe`: Required on functions that perform raw pointer manipulation or unsafe memory operations.
+
+
+
+
+
+## 9. Functions
+
+```
+fun u64 fib(u64 n) { ... }
+fun log(string msg) { }                        // void
+fun i32, string getUser() { return 1, "a" }    // multiple values
+fun (i32 v, string n) getPair() { return (1, "a") }   // tuple
+fun u64 getVal() { c }                         // single expression returns
+```
+
+### 9.1 Parameters
+
+The definition says how a parameter is passed, ownership included. The call marks only what the reader must notice (writing, moving) or what the caller chooses (copying).
+
+| Definition | Example | Description |
+|---|---|---|
+| `f(i32 x)` | `f(x)` | copied |
+| `f(&i32 x)` | `f(x)` | by reference, read-only |
+| `f((&)i32 x)` | `f((&)x)` | by reference, writable; `(&)` required in the call |
+| `f(volatile &i32 x)` | `f(x)` | volatile, read-only |
+| `f(Item o)` | `f(o)` | borrowed, read-only |
+| `f((&)Item o)` | `f((&)o)` | borrowed, read/write; `(&)` required in the call |
+| `f(Item o)` | `f(o!)` | copied by the caller, not part of the definition |
+| `f(->Item o)` | `f(->o)` | ownership moves; `->` required in the call |
+
+- Native data: integers, reals, chars, bools, enums, pointers. Objects: class instances.
+- A mismatched call is a compile error.
+- Defaults anywhere; named arguments when needed (`hello(age: 27)`).
