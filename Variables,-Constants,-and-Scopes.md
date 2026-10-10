@@ -32,3 +32,43 @@ Dflat strictly inherits C#-style scope and definite assignment rules. For develo
 *   **Block Scoping:** Variables declared within a block (enclosed by `{ }`) are only visible and accessible within that block and any nested blocks. Once execution leaves the block, the variable goes out of scope, and in Dflat - if it is a class - it will be destroyed if is still in the owneship of the scope, like in Rust.
 *   **Definite Assignment:** The compiler tracks the initialization state of every variable. You cannot read from a variable before it has been explicitly assigned a value in all possible execution paths leading to that read.
 *   **No Shadowing of Locals:** Unlike C, C++, or Rust, you cannot declare a variable in an inner block with the same name as a local variable declared in an enclosing outer block. This prevents accidental hiding of outer variables.
+
+## 6. Conversions
+There are 3 ways to convert a format into another.
+
+### Cast
+**cast** is written as `<DstType> dstVar = (<DstType>)srcVarOrLiteral`<br>
+a cast will try to keep the value: (i32)12.0 will be converted to 12<br>
+
+In case of an out of range (e.g. `(i8)1000`) a level 2 warning is emitted at compile tipe. At run time a `OutOfRangeCastException` is emitted.
+this type of [Exception](Exceptions) is considered _silent_ and will not stop the program. It can be catched if needed.
+
+The conversion of reals to integers follows Rust rules: truncates toward zero (Rust rules), +∞ → max, −∞ → min (0 for unsigned), NaN → 0.
+
+### Transmute
+**transmute** is written as `<DstType> dstVar = [<DstType>]srcVarOrLiteral`<br>
+the physical value is not changed but it is read as if it was the destination type.
+
+e.g. 
+```
+u8 full = 255
+i8 signed = [i8]full
+Print(signed) ==> -1
+```
+while `(i8)255` => 127
+
+Some transmute conventions:
+- `[char]` of an invalid codepoint return `U+0000` and a silent `InvalidCharacterCodePointException` is thrown.
+- **transmute** does _zero extend_ if widening the number of bytes:  `[i16](i8 0xa0) → 0x00a0`, if you need to keep the sign you should use **cast**
+- **Pointers**: they can be created from numbers by transmute only (`[*u64]address`), Pointers created in this way are automatically marked as _unsafe_.
+
+### Implicit
+Available only for the same family (integers an reals) and when widening and keeping the data: `i8 → i64`, `r32 → r64`, `u16 → i32`<br>
+and any scalar type → bool. The implicit conversion is equivalent to a cast.
+
+### Casting and transmuting boolean values
+- `[bool]0 → false` `[bool]null → false` `[bool]"" → false` `[bool]NaN → false` `[bool]\`\\0\` → false` `[bool]null → false` 
+- transmuting to bool anything else returns `true`.
+- Collections (vectors, tuples, lists, maps, etc.) cannot be transmuted or casted to boolean.
+
+
