@@ -1,7 +1,7 @@
 ## Functions and Parameters
-
-### Function Definition
-Functions are declared using the `fun` keyword, the return type(s), followed by the function name, the parameter list in parentheses, and the function body.
+Functions in Dflat are defined using the `fun` keyword followed by the return type, function name, and parameters enclosed in parentheses.<br>
+If a function does not return a value, the return type is omitted (`void` functions.)<br>
+Functions can return a single value, multiple values separated by commas, or a tuple.<br>
 
 ```dflat
 fn i32 Add(i32 a, i32 b) {
@@ -9,26 +9,38 @@ fn i32 Add(i32 a, i32 b) {
 }
 ```
 
-### Expression-Bodied Functions
-For single-expression functions, the body can be written just as expression, omitting the `return` keyword.
+Functions composed by a single expression do not need a `return` statement.
 
 ```dflat
 fn i32 Multiply(i32 a, i32 b) { a * b }
 ```
 
-### Parameter Passing Modes
-Parameters support explicit passing semantics:
-- **By Value (default)**: Arguments are copied into the function scope.
-- **`ref`**: Passed by reference; caller's variable can be read and modified. Must be initialized before passing.
-- **`out`**: Output parameter; uninitialized on entry, must be assigned inside the function before return.
-- **`in`**: Read-only reference (aliasing pass-by-reference without write permissions).
+Function parameters are strictly defined to control how arguments are passed, including ownership and mutability. The function definition specifies the parameter mode, while the call site only marks special actions such as writable references or moving ownership. Parameters can be copied, passed by read-only or writable reference, borrowed as read-only or read/write, or moved via ownership transfer. Mismatched calls result in compile errors. Functions also support default values anywhere in the parameter list and named arguments. Function overloading is resolved by matching exact types or using the smallest same-family widening conversions.
 
-```dflat
-fn Process(ref i32 count, out i32 status) {
-    count++;
-    status = 0;
-}
+
+Values returned by functions transfer ownership of objects to the caller. Under the hood, failing functions return normally alongside an error register holding error records when a failure occurs.
+
+Lambdas are anonymous functions structured with parameters placed before a semicolon and mandatory captures placed after it. Listing captures is required to use outer variables, and using an unlisted outer variable causes a compile error, though unlisted local constants are automatically copied in with a warning. Captures can specify how variables are accessed, such as being borrowed, copied, moved in, or held as weak references. Function types are denoted using signatures that specify input types and return types, or void.
+
+
+### Function Definition
+Functions are declared using the `fun` keyword, the return type(s), followed by the function name, the parameter list in parentheses, and the function body.
+
+
+### Parameters
+
+- **Copied Parameter** Native data types (such as integers, reals, chars, bools, enums, and pointers) are copied when defined normally.<br>
+All non class variables are passed by value: `fun f(i32 x)` x is passed by value<br>
+For object class instances, allows the caller to choose to copy the object by marking it with an exclamation mark as `obj!`.   
 ```
+Item obj
+f(obj!)
+```
+The `obj!` notation, will create a copy of `obj` that will be passed to the function body.
+
+
+ Read-Only Reference (f(&i32 x) or f(Item o)): Passes native data or objects by reference or as borrowed instances in a read-only manner.   Writable Reference (f((&)i32 x) or f((&)Item o) ): Passes native data or objects by reference or as borrowed instances with read and write permissions, which requires the caller to explicitly prefix the argument with (&).   Volatile Read-Only (f(volatile &i32 x) / pointers): Defines a parameter as volatile and read-only, ensuring every access goes directly to memory without compiler caching.   Ownership Move (f(->Item o)): Transfers ownership of an object into the function, requiring the caller to explicitly mark the argument with ->. 
+
 
 ### Default Values and Named Arguments
 - **Default Values**: Optional parameters can specify default values using `=`. Parameters with defaults must appear after required parameters.
