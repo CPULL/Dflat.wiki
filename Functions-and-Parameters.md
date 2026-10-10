@@ -1,5 +1,5 @@
 ## Functions and Parameters
-Functions in Dflat are defined using the `fun` keyword followed by the return type, function name, and parameters enclosed in parentheses.<br>
+Functions in Dflat are defined using the `fun` keyword followed by the return type, function name, the parameters enclosed in parentheses, and the function body.<br>
 If a function does not return a value, the return type is omitted (`void` functions.)<br>
 Functions can return a single value, multiple values separated by commas, or a tuple.<br>
 
@@ -23,8 +23,14 @@ Values returned by functions transfer ownership of objects to the caller. Under 
 Lambdas are anonymous functions structured with parameters placed before a semicolon and mandatory captures placed after it. Listing captures is required to use outer variables, and using an unlisted outer variable causes a compile error, though unlisted local constants are automatically copied in with a warning. Captures can specify how variables are accessed, such as being borrowed, copied, moved in, or held as weak references. Function types are denoted using signatures that specify input types and return types, or void.
 
 
-### Function Definition
-Functions are declared using the `fun` keyword, the return type(s), followed by the function name, the parameter list in parentheses, and the function body.
+### Return values
+
+```
+Single value:       fun u64 fib(u64 n) { ... }
+Void:               fun log(string msg) { }
+Multiple values:    fun i32, string getUser() { return 1, "a" }
+Tuple:              fun (i32 v, string n) getPair() { return (1, "a") }
+```
 
 
 ### Parameters
@@ -62,8 +68,26 @@ Transfers ownership of an object into the function, requiring the caller to expl
 The function body becomes the owner of the object and can even destroy it, the caller should not make any assumption regarding the object passed with onwership transfer.
 
 
+The definition says how a parameter is passed, ownership included. The call marks only what the reader must notice (writing, moving) or what the caller chooses (copying).
+
+| Definition | Example | Description |
+|---|---|---|
+| `f(i32 x)` | `f(x)` | copied |
+| `f(&i32 x)` | `f(x)` | by reference, read-only |
+| `f((&)i32 x)` | `f((&)x)` | by reference, writable; `(&)` required in the call |
+| `f(volatile &i32 x)` | `f(x)` | volatile, read-only |
+| `f(Item o)` | `f(o)` | borrowed, read-only |
+| `f((&)Item o)` | `f((&)o)` | borrowed, read/write; `(&)` required in the call |
+| `f(Item o)` | `f(o!)` | copied by the caller, not part of the definition |
+| `f(->Item o)` | `f(->o)` | ownership moves; `->` required in the call |
+
+- Native data: integers, reals, chars, bools, enums, pointers. Objects: class instances.
+- A mismatched call is a compile error.
+- Defaults anywhere; named arguments when needed (`hello(age: 27)`).
+
+
 ### Default Values and Named Arguments
-- **Default Values**: Optional parameters can specify default values using `=`. Parameters with defaults must appear after required parameters, unless there is no call ambiguity.
+- **Default Values**: Optional parameters can specify default values using `=`. Parameters with defaults can appear anywhere as long there is no ambiguity.
 - **Named Arguments**: Arguments can be passed explicitly by name, allowing out-of-order arguments or skipping optional parameters.
 
 ```dflat
@@ -109,40 +133,4 @@ var results = myList.Filter(x => x > 10);
 ### Function Overloading
 Multiple functions may share the same identifier provided their parameter signatures (types, arity, or order) are distinct. Return types alone do not differentiate overloads.
 
-### Function Modifiers and Attributes
-- `inline`: Hints to the compiler to inline the function body at call sites.
-- `pure`: Marks functions as side-effect-free (deterministic outputs dependent solely on inputs).
-- `unsafe`: Required on functions that perform raw pointer manipulation or unsafe memory operations.
 
-
-
-
-
-## 9. Functions
-
-```
-fun u64 fib(u64 n) { ... }
-fun log(string msg) { }                        // void
-fun i32, string getUser() { return 1, "a" }    // multiple values
-fun (i32 v, string n) getPair() { return (1, "a") }   // tuple
-fun u64 getVal() { c }                         // single expression returns
-```
-
-### 9.1 Parameters
-
-The definition says how a parameter is passed, ownership included. The call marks only what the reader must notice (writing, moving) or what the caller chooses (copying).
-
-| Definition | Example | Description |
-|---|---|---|
-| `f(i32 x)` | `f(x)` | copied |
-| `f(&i32 x)` | `f(x)` | by reference, read-only |
-| `f((&)i32 x)` | `f((&)x)` | by reference, writable; `(&)` required in the call |
-| `f(volatile &i32 x)` | `f(x)` | volatile, read-only |
-| `f(Item o)` | `f(o)` | borrowed, read-only |
-| `f((&)Item o)` | `f((&)o)` | borrowed, read/write; `(&)` required in the call |
-| `f(Item o)` | `f(o!)` | copied by the caller, not part of the definition |
-| `f(->Item o)` | `f(->o)` | ownership moves; `->` required in the call |
-
-- Native data: integers, reals, chars, bools, enums, pointers. Objects: class instances.
-- A mismatched call is a compile error.
-- Defaults anywhere; named arguments when needed (`hello(age: 27)`).
