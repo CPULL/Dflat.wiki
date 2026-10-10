@@ -23,7 +23,11 @@ How I pass some work to do and get the result back?<br>
 [Functions and Parameters](Functions-and-Parameters)
 
 ### Date, Time, Clocks & Lapses
-Date, Time, Clocks, and Lapses<br>
+_You must remember this_<br>
+_A kiss is just a kiss, a sigh is just a sigh_<br>
+_The fundamental things apply_<br>
+_As time goes by._<br>
+[Date, Time, Clocks, and Lapses](Date,-Time,-Clock,-Lapses)
 
 ### Strings and Formatting
 Writing is easy, no strings attached.<br>
