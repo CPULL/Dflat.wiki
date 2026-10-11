@@ -7,7 +7,9 @@ Dflat handles strings natively as UTF-8 data, heavily optimized for both short a
 Strings in Dflat are UTF-8 encoded. The `.len` property returns the number of characters, while `.sizeof` returns the size in bytes. 
 
 *   **Literals:** Declared with double quotes (e.g., `"text"`).
-*   **Concatenation:** The `+` operator concatenates string and other types. `"The" + `' `' + "book " + 32` is `"The book 32"`. It evaluates left to right, so : `1 + 2 + "a"` is equivalent to `(1 + 2) + "a"` and results in `"3a"`.
+*   **Concatenation:** The `+` operator concatenates string and other types. `"The" + ' ' + "book " + 32` is `"The book 32"`. It evaluates left to right, so : `1 + 2 + "a"` is equivalent to `(1 + 2) + "a"` and results in `"3a"`.
+*   **Comparing strings and chars:** `==` between a string and a char is true only if the string is exactly that one character (`"\n" == '\n'` is true, `"\n\n" == '\n'` is false). `!=` is its opposite, so any string longer than one character is always `!=` a char. `<`, `>`, `<=` and `>=` compare the char as a one-character string.
+*   **Comparing chars and integers:** a char can be compared with an integer, using its code point (`c == 13`); the compiler emits a level 2 warning. In `+` a char is always treated as text: `'a' + 1` is `"a1"`.
 *   **Nulls and Empty Strings:** In Dflat, `""` and `null` are identical. Because `string` is already nullable by default, declaring `string?` is a compile error, and strings cannot be unwrapped using `enforce`.
 *   **Memory Optimization:** "Small strings" (up to 62 bytes) are stored compactly in a 64-byte block with a 1-byte length prefix. Large strings use a 32-byte header and can allocate 4 KB blocks. A compact string is inherently a valid C string.
 
@@ -34,14 +36,13 @@ Options are case-insensitive (except for upper/lower hex `h`/`H`):
 ### String Formatting
 *   **Layout:** Width in characters (`w<n>`), fill (`f<char>`), and alignment (`a<`, `a^`, `a>`).
 *   **Case adjustments:** Upper (`cU`), lower (`cL`), sentence case, first letter up all others lower (`cS`), and title case, all first letters up (`cT`).
-*   **Trimming & Truncation:** Trim both/left/right sides (`s`, `sl`, `sr`), or truncate while preserving a marker (`t<'...'>`).
+*   **Trimming & Truncation:** Trim both/left/right sides (`s`, `sl`, `sr`), or truncate keeping the start (`t<'…'`) or the end (`t>'…'`), with a marker counted in the width.
 
 ### Date Formatting
-Dflat supports standard C# custom pattern letters (`d`, `f`, `F`, `g`, `h`, `H`, `m`, `s`, `y`, `z`) plus several additions:
+Dflat supports standard C# custom pattern letters (`d`, `f`, `F`, `g`, `h`, `H`, `k`, `m`, `M`, `s`, `t`, `y`, `z`) plus several additions:
 *   `w` (week), `q` (quarter), `i` (ISO week), `r` (ISO year), `e` (day of year), `j` (day of week). 
-*   **Spacing**: Doubling any of the formatting letters pads the output with a space[cite: 1].
-*   **Alignment**: Dates can be aligned using `a<` (left), `a^` (center), or `a>` (right) followed by the width (e.g., `a<20`), with no truncation 
-applied[cite: 1].
+*   **Spacing**: Doubling any of the formatting letters pads the output with a space.
+*   **Alignment**: Dates can be aligned using `a<` (left), `a^` (center), or `a>` (right) followed by the width (e.g., `a<20`), with no truncation applied.
 
 *   **`y`**: Year. `yy` outputs the last two digits, and `yyyy` outputs the full four digits.
 *   **`M`**: Month (1–12). `MM` zero-pads, `MMM` gives the abbreviated name, and `MMMM` gives the full name.
