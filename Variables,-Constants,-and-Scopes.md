@@ -28,9 +28,9 @@ The right side is completely evaluated before any assignment occurs.
 Constants are declared using the `const` keyword (e.g., `const i32 limit = 100`). A `const` represents a read-only value and pointer, offering a global guarantee that the underlying memory cannot be modified.
 
 ## Scopes and Definite Assignment
-Dflat strictly inherits C#-style scope and definite assignment rules. For developers familiar with general C-family languages, this enforces a specific set of safety rails:
-*   **Block Scoping:** Variables declared within a block (enclosed by `{ }`) are only visible and accessible within that block and any nested blocks. Once execution leaves the block, the variable goes out of scope, and in Dflat - if it is a class - it will be destroyed if is still in the owneship of the scope, like in Rust.
-*   **Definite Assignment:** The compiler tracks the initialization state of every variable. You cannot read from a variable before it has been explicitly assigned a value in all possible execution paths leading to that read.
+Dflat uses C#-style block scoping, with its own rule for definite assignment:
+*   **Block Scoping:** Variables declared within a block (enclosed by `{ }`) are only visible and accessible within that block and any nested blocks. Once execution leaves the block, the variable goes out of scope, and in Dflat - if it is a class - it will be destroyed if is still in the ownership of the scope, like in Rust.
+*   **Definite Assignment:** The compiler tracks the initialization state of every variable. Reading a variable before it has been assigned on every possible execution path is allowed: it reads the type’s zero value (null for objects), and the compiler emits a level 1 warning.
 *   **No Shadowing of Locals:** Unlike C, C++, or Rust, you cannot declare a variable in an inner block with the same name as a local variable declared in an enclosing outer block. This prevents accidental hiding of outer variables.
 
 ## 6. Conversions
