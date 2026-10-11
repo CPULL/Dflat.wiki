@@ -7,16 +7,27 @@ Dflat uses type-first declarations, but allows type inference when the compiler 
 *   **Partial inference:** `var` can coexist with partial forms like `vec v = [...]` or `map m = {...}`.
 
 ## Multiple Assignments and Swaps
-Dflat supports native tuple destructuring and multi-variable assignments:
+Dflat supports tuple destructuring and multi-variable assignments.
+
 *   **Multiple returns:** a function can return more than one variable:
 ```
 i32 width, i32 height = getDimensions()
-var userId, var userName = getUser()`.
+var userId, var userName = getUser()
 ```
 To discard a value from a function return you can use the discard operator (`_`):
 ```
 i32 width, _ = getDimensions() // Height is discarded
 ```
+
+*   **Tuple destructuring:** the items of a tuple can be unpacked into separate variables in one statement. Use `_` to skip an item.
+```
+(i32 count, string label, bool active) record = (3, "box", true)
+i32 total, string name, bool enabled = record
+i32 onlyCount, _, bool onlyActive = record
+```
+
+*   **Tuple item access:** items can be read by name (`record.label`) or by index (`record[1]`). The index must be a literal, a `const` or an enum value; an index out of range is a compile error. Indexes apply left to right, so in an array of tuples `list[2][1]` is the second item of the third tuple.
+
 *   **Swapping:**
 To swap two values in 2 variables of the same type you can use the construct:
 ```
