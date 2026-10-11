@@ -47,7 +47,7 @@ f(obj!)
 ```
 The `obj!` notation, will create a copy of `obj` that will be passed to the function body.
 
-Definition: `fun f(MyClass param!)` Usage: `f(myClass!)`
+Definition: `fun f(MyClass param)` Usage: `f(myClass!)`
 
 - **Read-Only References**
 Definition: `fun f(&i32 param)` `fun f(AClass obj)` (objects are passed by read-only reference by default) Usage: `f(value)`
@@ -59,7 +59,7 @@ Passes native data or objects by reference or as borrowed instances with read an
 The function body **can** modify the object.
 
 - **Volatile Read-Only**
-Definition: `fun f(volatile &i32 param)`  Usage: `f(&value)`
+Definition: `fun f(volatile &i32 param)`  Usage: `f(value)`
 Defines a parameter as volatile and read-only, ensuring every access goes directly to memory without compiler caching.
 
 - **Ownership Move**
@@ -113,24 +113,14 @@ fun LogAll(string level, ...string messages) {
 it is equivalent to passing a collection of items.
 
 
-### Generic Functions ???
+### Generic Functions
 Functions can be parameterized over types using angle brackets (`<T>`), supporting type constraints and inference.
 
 ```dflat
-fun Max<T>(T a, T b) -> T where T : Comparable {
-    return a > b ? a : b;
+fun Item Max<Item>(Item first, Item second) where Item : Comparable {
+  return first > second ? { first, second }
 }
 ```
  
-### Closures and Lambdas ???
-Anonymous functions and lambda expressions can be assigned to variables or passed as arguments, capturing variables from the enclosing scope.
-
-```dflat
-var add = (i32 a, i32 b) => a + b;
-var results = myList.Filter(x => x > 10);
-```
-
 ### Function Overloading
 Multiple functions may share the same identifier provided their parameter signatures (types, arity, or order) are distinct. Return types alone do not differentiate overloads.
-
-
