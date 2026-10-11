@@ -8,4 +8,4 @@ Design: C#-like syntax, Rust memory model, targeting high performance and suppor
 
 [Dflat Language Specification Index](Dflat-Language-Specification-Index)
 
-![Dflat Logo](https://github.com/CPULL/Dflat/blob/main/Logo.png?raw=true)
+![Dflat Logo](https://github.com/CPULL/Dflat/blob/main/GFX/Logo.png?raw=true)
