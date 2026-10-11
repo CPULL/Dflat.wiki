@@ -21,7 +21,8 @@ between C# 12 and Rust. Short, clean, modern C-style syntax; no legacy C# compat
 ### Goals
 speed and simplicity, a C++ replacement. Also targets very small devices (micro-controllers, C64-class machines).
 
-### Inspiration**: semantics and memory model from Rust; syntax from C# and Dart.
+### Inspiration
+semantics and memory model from Rust; syntax from C# and Dart.
 
 ### Planned
 native Entity Framework syntax, Vulkan integration (design in progress).
