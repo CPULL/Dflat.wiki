@@ -4,7 +4,7 @@ If a function does not return a value, the return type is omitted (`void` functi
 Functions can return a single value, multiple values separated by commas, or a tuple.<br>
 
 ```dflat
-fn i32 Add(i32 a, i32 b) {
+fun i32 Add(i32 a, i32 b) {
     return a + b
 }
 ```
@@ -12,7 +12,7 @@ fn i32 Add(i32 a, i32 b) {
 Functions composed by a single expression do not need a `return` statement.
 
 ```dflat
-fn i32 Multiply(i32 a, i32 b) { a * b }
+fun i32 Multiply(i32 a, i32 b) { a * b }
 ```
 
 Function parameters are strictly defined to control how arguments are passed, including ownership and mutability. The function definition specifies the parameter mode, while the call site only marks special actions such as writable references or moving ownership. Parameters can be copied, passed by read-only or writable reference, borrowed as read-only or read/write, or moved via ownership transfer. Mismatched calls result in compile errors. Functions also support default values anywhere in the parameter list and named arguments. Function overloading is resolved by matching exact types or using the smallest same-family widening conversions.
@@ -103,7 +103,7 @@ Connect(port: 443, secure: true)
 Functions can accept a variable number of arguments using the variadic prefix (`...`).
 
 ```dflat
-fn LogAll(string level, ...string messages) {
+fun LogAll(string level, ...string messages) {
     for msg in messages {
         Print($"{level}: {msg}");
     }
@@ -117,7 +117,7 @@ it is equivalent to passing a collection of items.
 Functions can be parameterized over types using angle brackets (`<T>`), supporting type constraints and inference.
 
 ```dflat
-fn Max<T>(T a, T b) -> T where T : Comparable {
+fun Max<T>(T a, T b) -> T where T : Comparable {
     return a > b ? a : b;
 }
 ```
