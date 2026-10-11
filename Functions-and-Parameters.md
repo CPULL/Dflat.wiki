@@ -104,7 +104,7 @@ Functions can accept a variable number of arguments using the variadic prefix (`
 
 ```dflat
 fun LogAll(string level, ...string messages) {
-    for msg in messages {
+    for string msg in messages {
         Print($"{level}: {msg}");
     }
 }
