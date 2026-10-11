@@ -51,8 +51,8 @@ There are 3 ways to convert a format into another.
 **cast** is written as `<DstType> dstVar = (<DstType>)srcVarOrLiteral`<br>
 a cast will try to keep the value: (i32)12.0 will be converted to 12<br>
 
-In case of an out of range (e.g. `(i8)1000`) a level 2 warning is emitted at compile tipe. At run time a `OutOfRangeCastException` is emitted.
-this type of [Exception](Exceptions) is considered _silent_ and will not stop the program. It can be catched if needed.
+In case of an out of range value (e.g. `(i8)1000`) a level 2 warning is emitted at compile time, and the value saturates to the nearest limit of the destination type (`(i8)1000` → `127`, `(u8)-5` → `0`).<br>
+At run time an `OutOfRangeCastException` is raised only if a specific catch for it exists in the function. This type of [Exception](Exceptions-and-Catch) is _silent_: without a catch the program continues with the saturated value.
 
 The conversion of reals to integers follows Rust rules: truncates toward zero (Rust rules), +∞ → max, −∞ → min (0 for unsigned), NaN → 0.
 
@@ -70,7 +70,7 @@ while `(i8)255` => 127
 
 Some transmute conventions:
 - `[char]` of an invalid codepoint return `U+0000` and a silent `InvalidCharacterCodePointException` is thrown.
-- **transmute** does _zero extend_ if widening the number of bytes:  `[i16](i8 0xa0) → 0x00a0`, if you need to keep the sign you should use **cast**
+- **transmute** does _zero extend_ if widening the number of bytes:  `[i16](i8)0xa0 → 0x00a0`, if you need to keep the sign you should use **cast**
 - **Pointers**: they can be created from numbers by transmute only (`[*u64]address`), Pointers created in this way are automatically marked as _unsafe_.
 
 ### Implicit
@@ -78,8 +78,6 @@ Available only for the same family (integers an reals) and when widening and kee
 and any scalar type → bool. The implicit conversion is equivalent to a cast.
 
 ### Casting and transmuting boolean values
-- `[bool]0 → false` `[bool]null → false` `[bool]"" → false` `[bool]NaN → false` `[bool]\`\\0\` → false` `[bool]null → false` 
+- `[bool]0 → false` `[bool]null → false` `[bool]"" → false` `[bool]NaN → false` `[bool]'\0' → false`
 - transmuting to bool anything else returns `true`.
 - Collections (vectors, tuples, lists, maps, etc.) cannot be transmuted or casted to boolean.
-
-
