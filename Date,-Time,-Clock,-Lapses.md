@@ -19,7 +19,7 @@ Date Formatting:
 - Locale names and first day of week are designated for later.
 
 ```
-Print(Root.Now().toStr("yyyy-MM-dd HH:mm") -> 2028-12-03 21:33
+Print(Root.Now().toStr("yyyy-MM-dd HH:mm")) -> 2028-12-03 21:33
 ```
 
 ### Clock
@@ -44,4 +44,3 @@ clock start = Root.GetClock()
 - Operations: `date - date` -> date lapse; `clock - clock` -> clock lapse; `date - clock` -> date lapse; .
 - Mixed units convert to date lapse, rounding away from zero, and null propagates.
 - Lapses format as numbers in their own unit.
-
