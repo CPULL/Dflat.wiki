@@ -56,8 +56,8 @@ Dflat provides precise control over loop execution using standard keywords and l
 for i32 i = 0..max {
   for i32 x = 0..w {
     for i32 y = 0..h {
-      if y > x break
-      if i == y * x break outside
+      if y > x then break
+      if i == y * x then break #outside#
   }
  }
 #outside#
