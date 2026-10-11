@@ -38,7 +38,7 @@ A signed 64-bit type where the raw underlying value is computed as `value × 8 +
 | `100` | Year lapse | Beyond ±36 million years |
 | `111` | Clock lapse overflow | — |
 
-- `date − date` produces a date lapse; `clock − clock` produces a clock lapse.
+- `date − date` produces a date lapse; `clock − clock` produces a clock lapse; `date − clock` produces a date lapse.
 - Mixed units automatically convert to a date lapse, rounding away from zero. Null values propagate.
 - Lapses format directly as numbers in their respective base units.
 
@@ -89,7 +89,7 @@ Check [Collections](collections) for the whole description.
 
 ## 2.4 Characters and Strings
 
-a `char` is holding a single unicode character. The layout is utf-32.<br>
+a `char` holds a single Unicode code point. The layout is UTF-32.<br>
 Character literals are defined with single quotes: `'`<br>
 `char a = 'a'`
 
@@ -98,7 +98,7 @@ They start with a double quote and end with a double quote (`"`)
 
 If a string is null then it is equivalent to an empty string and vice versa.
 
-Strings have a full formatting system `string str = $"Your {name} has the color {color.toStr(localeColorNames)}"` (interpolation) that can be used to construct strings with maximum efficiency.
+Strings have a full formatting system `string str = $"Your {name} has {count} items, total {price:D02}"` (interpolation) that can be used to construct strings with maximum efficiency.
 
 
 | Literal | Type |
@@ -126,4 +126,4 @@ Strings have a full formatting system `string str = $"Your {name} has the color 
 - Interpolated strings accept a format spec after `:`, e.g. `$"total {amount:D,02}"`; see Formatting.
 - `""` and null are the same string; `string?` is a compile error.
 
-Check [Strings](strings) for the whole description (layout, small and large strings, `toStr()`).
+Check [Strings](Strings-and-Formatting) for the whole description (layout, small and large strings, `toStr()`).
