@@ -1,73 +1,43 @@
 ## Control Flow
 
 ### If Statements
-Conditional branching using `if`, `else if`, and `else`.<br>
-Parentheses around the expression are not required. Expressions should be always castable to bools to be valid
+Conditional branching using `if`, `else if`, and `else`. 
+* **Parentheses:** Parentheses around the conditional expression are not required. 
+* **Syntax:** An `if` statement is followed by a block `{ ... }` or a single instruction prefixed with a `then`.
 
-```dflat
-if x > 10 {
-    Print("Greater");
-} else if x == 10 {
-    Print("Equal");
+\```df
+if a > 0 {
 } else {
-    Print("Smaller");
 }
-```
+if a > 0 then jump done // Single statement, same line, no else
+\```
 
 ### Switch Statement
-Value branching and pattern matching via `switch`.
+Value branching via `switch`. 
+* **Case Values:** Supports literals, enum entries, sets (e.g., `3, 4, 5:`), and ranges (e.g., `400..=499:`, `..=-1:`, `1..:`).
+* **No Fall-Through:** There is no automatic fall-through between cases.
+* **Jumping:** Inside a switch, `jump name` targets another case, while `jump #name#` targets an explicit label. A jump loop between cases triggers a level 1 warning.
 
-```dflat
-switch value {
-    100, 201:
-        Print("Success");
-    400..=499:
-        Print("Client Error");
-    default:
-        Print("Unknown");
+\```df
+switch val {
+  1: one(), 2: two()
+  3, 4, 5: { b = 1; b++ }
+  6..=9:
+    b = 2
+    jump 3
+  Red: jump 3
+  default: jump #out#
 }
-```
-
-It supports any possible literal value and enums, including sets of values (`2, 3, 5, 7, 11: Print("Prime")`) and ranges (`1..10: Print("It is between 1 and 9 included")`)
-
-`break` is not required
-
-`jump` can use used to fall back to another case if needed:
-```
-switch specialCases {
-    0:
-        Print("Is zero exactly")
-        jump 1
-    1..10:
-        Print("Is less than 10")
-    default:
-        Print("10 or more")
-}
-```
-
-
+\```
 
 ### Switch Expressions
-Yielding values directly from a switch expression. Switch expressions are done with the `?` symbol.
-Then the values of the variable are compared to the cases, and the final value (or evaluated expression) is returned.
+Yielding values directly from a switch expression using the `?` operator.
 
-```
-string status = statusCode ? {
-    200: "OK",
-    default: "Error"
-}
+\```df
+bool res = val ? { 1: true, default: false }
+string yn = ok ? { "yes", "no" } // Equivalent to the ternary operator in other languages
+i32 sign = value ? { ..=-1: -1, 0: 0, 1..: 1 }
+\```
 
-bool isAlphaNum = charValue ? {
-  'a'..='z': true, 
-  'A'..='Z': true, 
-  '0'..='9': true, 
-  default: false
-}
-
-int sign = value ? { 
-  ..-1: -1, 
-  0:     0,
-  1.. :  1
-};
-
-```
+* **Cases:** Case values can be literals, enum entries, sets, and ranges (`..=-1:`, `1..:`, `400..=499:`).
+* **Bodies:** A case body can be a block, a statement on the same line (multiple cases can share a line separated by commas), or statements on the following lines up to the next case.
