@@ -1,129 +1,102 @@
 ## Types, Built-in Types, and Literals
 
-### 3. Built-in Types
+### Built-in Types
 
 | Type | Description |
 |---|---|
-| `i8` `i16` `i32` `i64` `i128` `i256` | Signed integers (the ones not supported in hardware are software emulated, on very small architecture more than 4 bytes values may be not available also via software) |
+| `i8` `i16` `i32` `i64` `i128` `i256` | Signed integers (sizes not supported in hardware are software-emulated; on very small targets, types wider than 4 bytes may not be available at all) |
 | `u8` `u16` `u32` `u64` `u128` `u256` | Unsigned integers |
-| `r16` | IEEE 754 binary16 (GPU half-precision) |
-| `r32` `r64` `r128` | IEEE floating-point numbers (`r128` software-emulated) |
-| `dec` | Fixed-point number, 32 + 32 bits |
+| `r16` | IEEE 754 binary16 (GPU half) |
+| `r32` `r64` `r128` | IEEE floats (`r128` software-emulated) |
+| `dec` | Fixed-point, 32 + 32 bits |
 | `byte` | Alias of `u8` |
-| `int` `uns` `real` | Target-dependent aliases for targets; not allowed in `dfoot` useful to force a specific size for global types of data or registers |
+| `int` `uns` `real` | Target-dependent aliases, to force a specific size for global data or registers; not allowed in `dfoot` |
 
-- **Native Size**: A single compiler option sets the native size used by `int`, `uns`, `real`, and unsuffixed literals. This can force a size either below or above the physical CPU's native word size.
-- Numbers are **not nullable** unless explicitly declared with a question mark (`type?`).
+- **Native size**: One compiler option sets the native size used by `int` / `uns` / `real` and by unsuffixed literals. It can force a size below or above the CPU's own.
+- Numbers are **not nullable** unless declared `type?`.
 
 ### 3.2 Other Scalars
 
 | Type | Description |
 |---|---|
-| `bool` | Boolean value (`true` or `false`) |
+| `bool` | true / false |
 | `char` | 32-bit Unicode code point |
-| `date` | 64-bit value representing milliseconds elapsed since January 1, 1970 UTC; `null` date is represented by the minimum value |
-| `clock` | Unsigned 64-bit monotonic counter with 0.1 ns resolution, retrieved via `GetClock()`. Used strictly for measuring intervals; `GetClock()` never returns `0`, and `null` evaluates to `0` |
-| `lapse` | Represents the signed difference between two dates or two clocks (Section 3.3) |
-| `addr` | Native type holding an address as a number; size defined by the target architecture (64-bit by default on moder architectures, 16 on C64).<br>Supports comparison and transmute operations only; standard arithmetic must be performed through pointer methods. Cannot be dereferenced. Formats as hex in groups of 4 digits separated by spaces; `null` is `0` (unmapped address). Transmuting an `addr` to a pointer will make the pointer to be `unsafe`. See [pointers](pointers) |
+| `date` | instant: 64-bit, ms since 1 Jan 1970 UTC; a null `date` is represented by the minimum `i64` value |
+| `time` | time of day, millisecond resolution; no date, no zone; stored as an `i32` (ms since midnight, max 86,399,999); a null `time` is represented by `-1` |
+| `clock` | u64 monotonic counter, 0.1 ns, from `Clock()`; intervals only; `Clock()` never returns 0; null = 0 |
+| `lapse` | difference between two dates or two clocks (Section 3.3) |
+| `addr` | native type holding an address as a number; size from the target definition (64-bit by default, 16 on C64), stored in the most efficient way; comparison and transmute only, arithmetic through pointer methods; cannot be dereferenced; prints as hex in groups of 4 digits separated by spaces; null is 0 (unmapped address). Converting an `addr` to a pointer results in an `unsafe` pointer. |
 
 ### 3.3 `lapse`
-
-A signed 64-bit type where the raw underlying value is computed as `value × 8 + code`.
+Used to show an elapsed time span.
+Signed 64-bit; raw value = `value × 8 + code`.
 
 | Code (bits 2-1-0) | Meaning | Range |
 |---|---|---|
-| `000` | Null | — |
-| `010` | Date lapse (milliseconds) | ±36 million years |
-| `011` | Clock lapse (0.1 nanoseconds) | ±3.6 years |
-| `100` | Year lapse | Beyond ±36 million years |
-| `111` | Clock lapse overflow | — |
+| `000` | null | — |
+| `010` | date lapse, ms | ±36 million years |
+| `011` | clock lapse, 0.1 ns | ±3.6 years |
+| `100` | year lapse | beyond ±36M years |
+| `111` | clock lapse overflow | — |
 
-- `date − date` produces a date lapse; `clock − clock` produces a clock lapse; `date − clock` produces a date lapse.
-- Mixed units automatically convert to a date lapse, rounding away from zero. Null values propagate.
-- Lapses format directly as numbers in their respective base units.
+- `date − date` → date lapse; `clock − clock` → clock lapse; `date − clock` → date lapse. `date + time` → date. `date − time` → date. `time − time` → date lapse.
+- Mixed units convert to date lapse, rounding away from zero. Null propagates.
+- Lapses format as numbers in their own unit.
 
 ### 3.4 Composite and Collection Types
 
 | Type | Description |
 |---|---|
-| `vec<N, T>` | Fixed-size, contiguous vector (arrays are vectors) |
-| `list<T>` | Growable, counted B-tree collection providing $O(\log n)$ insertion and removal |
-| `map<K, V>` | Sorted B-tree map |
+| `arr<T>` | Array: fixed size set at initialization (compile-time or runtime), contiguous; cannot grow or shrink |
+| `vec<T>` | Vector: contiguous and growable (Rust `Vec` rules) |
+| `list<T>` | Growable, counted B-tree, O(log n) insert/remove |
+| `map<K, V>` | Sorted map (B-tree); alias `bmap` |
 | `hmap<K, V>` | Hash map |
-| Tuple | Unnamed or named tuples like `(i32, string)` or `(i32 val, string name)`. Must contain **at least 2 elements** |
-| `string` | UTF-8 encoded text |
-| `dfoot` | Dflat Fast Open Objects Tree |
+| `set<T>` | Sorted set (B-tree); alias `bset` |
+| `hset<T>` | Hash set |
+| Tuple | An ordered set of different types accessed by order and/or by name (must have at least 2 elements) |
+| `string` | UTF-8 text |
+| `dfoot` | Dflat Fast Open Objects Tree, used as serializable tree of objects (similar to JSON) |
 
-- GUIDs are platform-specific and defined by the Entity Framework layer.
-- Lengths and default collection indices are `u64` across all data structures.
+- GUID is defined by the EF layer, platform-specific.
+- Lengths and default indexes are `u64` everywhere.
 
 Check [Collections](collections) for the whole description.
 
 ---
 
-## 2.3 Number Literals
+## Number Literals
 
 | Literal | Type |
 |---|---|
-| `123` | Native signed integer |
+| `123` | native signed integer (64 bits on x64 arch, 32 bits on x32 archs, 8 bits on 8 bit archs) |
 | `123u` | `u32` |
 | `123l` | `i64` |
 | `123ul` | `u64` |
 | `123s` / `123us` | `i16` / `u16` |
-| `123b` | `byte` (`u8`) |
-| `1.5` | Native real |
+| `123b` | `byte` (that is an alias of `u8`) |
+| `1.5` | native real |
 | `1.5f`, `2f` | `r32` |
-| `6.022e23` | Native real |
-| `0x1F` | Hexadecimal literal. Size is determined by the smallest type fitting the digits (1–2 digits $\rightarrow$ 8-bit, 3–4 $\rightarrow$ 16-bit, 5–8 $\rightarrow$ 32-bit, 9–16 $\rightarrow$ 64-bit), zero-filled, and widened further if needed. Signed by default; add a `u` suffix for unsigned |
-| `0b1010` | Binary literal, following the exact same sizing rules as hexadecimal |
-| `1_000_000` | Digit separator using underscores for readability |
+| `6.022e23` | native real |
+| `0x1F` | hex; size = smallest type holding the digits (1–2 → 8 bit, 3–4 → 16, 5–8 → 32, 9–16 → 64), zero-filled, widened further if needed; signed; `u` suffix for unsigned |
+| `0b1010` | binary, same rules as hex |
+| `1_000_000` | `_` digit separator |
 
-- Literal suffixes are case-insensitive.
-- Unsuffixed numeric literals adopt the native size of the target environment (or the size enforced by the native-size compiler option). If a literal value does not fit, it automatically promotes to the smallest wider type that can accommodate it (e.g., writing `300` on an 8-bit target promotes it to `i16`).
-- Real literals fit based entirely on range constraints (minor precision loss is accepted). The target architecture decides the best native real format (for example `r64` on 64-bit, `r32` on 32-bit, `r16` on 8- and 16-bit, or software emulation where it is faster).
-- Literals adapt cleanly to any explicitly declared target type; assigning a literal value that fails to fit results in a compile-time error.
-- Hexadecimal and binary literals always describe raw underlying bit patterns (e.g., `0x00000000DEADBEEF` is strictly treated as a 64-bit value).
-- Any literal transmuted directly to a pointer type is zero-extended to match the target pointer size: `[*i32]0xA0000`.
+- Suffixes are case-insensitive.
+- Unsuffixed literals take the native size of the target (or the size forced by the native-size compiler option). A value that doesn't fit takes the smallest wider type that does (`300` on an 8-bit target → `i16`).
+- Reals fit by range only (precision loss accepted). The target architecture decides the best native real format (for example `r64` on 64-bit, `r32` on 32-bit, `r16` on 8- and 16-bit, or software emulation where faster).
+- Literals adapt to the declared type; a value that doesn't fit is a compile error.
+- `0x00000000DEADBEEF` is a 64-bit value; hex and binary always describe raw bits.
+- A literal transmuted to a pointer is zero-extended to the pointer size: `[*i32]0xA0000`.
 
 ---
 
-## 2.4 Characters and Strings
+## Characters and Strings
 
-a `char` holds a single Unicode code point. The layout is UTF-32.<br>
-Character literals are defined with single quotes: `'`<br>
-`char a = 'a'`
-
-a `string` is a [collection](collections) of characters.<br>
-They start with a double quote and end with a double quote (`"`)
-
-If a string is null then it is equivalent to an empty string and vice versa.
-
-Strings have a full formatting system `string str = $"Your {name} has {count} items, total {price:D02}"` (interpolation) that can be used to construct strings with maximum efficiency.
-
-
-| Literal | Type |
-|---|---|
-| `'a'` | `char`: one 32-bit Unicode code point |
-| `"text"` | `string`: UTF-8 text |
-| `$"Hello {name}"` | Interpolated string |
-
-**Escapes** (in chars and strings)
-
-| Escape | Meaning |
-|---|---|
-| `\n` | New line |
-| `\r` | Carriage return |
-| `\t` | Tab |
-| `\\` | Backslash |
-| `\'` | Single quote |
-| `\"` | Double quote |
-| `\0` | Null character (U+0000) |
-| `\u{1F600}` | Code point in hex |
-| `\#{128512}` | Code point in decimal |
-| `\{` `\}` | Literal braces in interpolated strings |
-
-- An invalid code point in a literal (a surrogate, or above `0x10FFFF`) is a compile error.
-- Interpolated strings accept a format spec after `:`, e.g. `$"total {amount:D,02}"`; see Formatting.
-- `""` and null are the same string; `string?` is a compile error.
+- Chars: `'a'`. Strings: `"text"`.
+- Escapes: `\n \r \t \\ \' \" \0`, code points `\u{1F600}` (hex) and `\#{123}` (decimal).
+- An invalid code point in a literal (surrogate, above `0x10FFFF`) is a compile error.
+- Interpolated strings: `$"Hello {name}, total {x:D,02}"`; `\{` and `\}` for literal braces.
+- `""` and null are the same: a null string prints as nothing; `string` is already nullable, so `string?` is a compile error.
 
 Check [Strings](Strings-and-Formatting) for the whole description (layout, small and large strings, `toStr()`).
