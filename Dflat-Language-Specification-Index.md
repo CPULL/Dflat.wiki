@@ -1,3 +1,6 @@
+**WARNING!** Wiki is updated to v0.0.6 of the language. Specs are now up to version 0.0.9
+
+
 ### Types and Literals
 What are the basic types?<br>
 [Types, Built-in Types, and Literals](Types,-Built‐in-Types,-and-Literals)
