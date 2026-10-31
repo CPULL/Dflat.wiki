@@ -1,83 +1,96 @@
 # Getting Started with Dflat (D♭)
 
-This guide walks you through setting up your environment, understanding entry points, writing your first Dflat program, and compiling it to native machine code.
+This guide walks you through downloading the pre-built compiler, understanding compiler entry points, writing your first Dflat program, and compiling it to native machine code.
 
 ---
 
-## 🛠️ 1. Prerequisites
+## 🛠️ 1. Prerequisites & Installation
 
-Ensure you have the following installed before compiling:
+To start writing and compiling Dflat code, you only need two things:
 
-1. **Clang / LLVM Toolchain:**
-   * Dflat transpiles your code to optimized C, which requires **Clang** to generate the final native binary.
-   * Verify Clang is installed and available in your system `PATH`:
-     ```bash
-     clang --version
-     ```
-   * *Windows:* Install via Visual Studio Installer (C++ Clang tools) or LLVM installer.
-   * *Linux:* `sudo apt install clang` (or your distribution's package manager).
-   * *macOS:* Included with Xcode Command Line Tools (`xcode-select --install`).
+### 1. Download the Dflat Compiler (`dfcompiler`)
+Grab the pre-built executable for your platform from GitHub:
+* Go to the **[Latest GitHub Releases](https://github.com/CPULL/Dflat/releases)**.
+* Download the archive for your operating system (Windows or Linux).
+* Extract `dfcompiler` (or `dfcompiler.exe`) and place it somewhere in your system `PATH` (or keep it in your working directory).
 
-2. **Dflat Compiler Toolchain (`DFParser` & `DFCompiler`):**
-   * Clone the repository:
-     ```bash
-     git clone https://github.com/CPULL/Dflat.git
-     ```
-   * Build the tools located in the `/Compiler` directory.
+*(Note: If you want to modify or contribute to the compiler itself, see [Compiler Internals](Compiler-Internals) on how to build from source).*
+
+### 2. Clang / LLVM Toolchain
+Because Dflat transpiles code into optimized C, **Clang** is used behind the scenes to produce your final native machine binary.
+* Verify Clang is installed:
+  ```bash
+  clang --version
+  ```
+* *Windows:* Install via Visual Studio Installer (C++ Clang tools) or the official LLVM Windows installer.
+* *Linux:* `sudo apt install clang` (or your distribution's package manager).
+* *macOS:* Included with Xcode Command Line Tools (`xcode-select --install`).
 
 ---
 
-## 🎯 2. Compilation Modes & Entry Points
+## 🎯 2. Compiler Entry Points & Rules
 
-Because Dflat produces native binaries without a heavy runtime, the compiler never guesses where execution begins. You compile code in one of two modes:
-
-### Mode A: Single-File Compilation
-When compiling a standalone `.df` file, you can write:
-* **Top-Level Code:** Statements directly at the root of the file (scripting style, no boilerplate class or namespace needed).
-* **Standard `Main` Function:** A structured `static void Main()` entry point inside a class.
+The compiler **always takes a file as an argument, never a folder**.
 
 ```bash
-dfcompiler myscript.df
+dfcompiler <path-to-file.df>
 ```
 
-### Mode B: Multi-File Project Compilation
-When compiling a folder containing multiple `.df` files, the compiler requires an explicit entry point file in the root:
+In Dflat, **all method names are lowercase**. Depending on the scope of your project, entry points follow these rules:
 
-| Expected File Name | Purpose | Output |
+### A. Standalone Single-File Scripts
+If you are compiling a single, self-contained `.df` file, you can use:
+* **Top-Level Code:** Direct statements at the root of the file without namespace or class boilerplate.
+* **Standard `main` Function:** An explicit `i32 main()` function returning an exit code.
+
+```bash
+dfcompiler script.df
+```
+
+### B. Multi-File Projects & Libraries
+For projects spanning multiple files, the compiler cannot guess which file starts execution. You must explicitly target one of the standardized entry files:
+
+| Target File | Purpose | Output |
 | :--- | :--- | :--- |
-| **`main.df`** or **`program.df`** | Defines the application entry point (`Main()` or top-level code). | Executable binary |
-| **`lib.df`** | Defines the library interface/root module. | Compiled library |
+| **`main.df`** or **`program.df`** | Defines the application entry point (`i32 main()` or top-level code). | Executable binary |
+| **`lib.df`** | Defines the library root / exports. | Compiled library |
 
-If the directory lacks `main.df`, `program.df`, or `lib.df`, the compiler will reject the build.
+```bash
+# Compiling an application project
+dfcompiler path/to/project/main.df
+
+# Compiling a library
+dfcompiler path/to/project/lib.df
+```
 
 ---
 
 ## ✍️ 3. Write Your First Program
 
-### Option 1: Top-Level Statements (Minimalist)
+### Option 1: Top-Level Statements (Scripting Style)
 Create `hello.df`:
 
 ```dflat
-// No namespace or boilerplate needed!
 string greeting = "Welcome to Dflat (D♭)!";
 print(greeting);
 
-int a = 10;
-int b = 20;
+i32 a = 10;
+i32 b = 20;
 print($"Result: {a + b}");
 ```
 
-### Option 2: Structured Project
-Create a folder named `HelloApp` containing `program.df`:
+### Option 2: Structured Project Entry
+Create `main.df`:
 
 ```dflat
 namespace HelloApp;
 
 class Program
 {
-    static void Main()
+    static i32 main()
     {
         print("Hello from structured Dflat!");
+        return 0;
     }
 }
 ```
@@ -86,23 +99,22 @@ class Program
 
 ## ⚡ 4. Compiling and Running
 
-### Compile a single file:
-```bash
-dfcompiler hello.df
-```
+Compile your file by passing it directly to `dfcompiler`:
 
-### Compile a multi-file project:
 ```bash
-dfcompiler ./HelloApp
+# Compile a standalone script
+dfcompiler hello.df
+
+# Compile an application project via its entry file
+dfcompiler main.df
 ```
 
 ### What happens under the hood:
-1. **Entry Point Verification:** The compiler ensures the single file has executable code, or checks the directory for `main.df` / `program.df` / `lib.df`.
-2. **`DFParser`:** Lexes and parses the code into an Abstract Syntax Tree (AST).
-3. **`DFCompiler`:** Validates types and semantics, then lowers the AST into clean, standard C.
-4. **Clang Backend:** Automatically compiles the generated C code with optimization flags into a standalone machine executable.
+1. **Entry Point Verification:** `DFParser` verifies syntax starting from the specified entry file.
+2. **AST & C Generation:** `DFCompiler` validates types and lowers the AST into clean, standard C code.
+3. **Clang Native Compilation:** Clang is automatically invoked on the generated C code with optimization flags (`-O2` / `-O3`) to produce a standalone binary.
 
-### Run your executable:
+### Run your binary:
 ```bash
 # Linux/macOS
 ./hello
@@ -115,7 +127,7 @@ hello.exe
 
 ## 🎨 5. IDE Setup & Syntax Highlighting
 
-Dflat includes syntax definitions in the [`/IDEs`](https://github.com/CPULL/Dflat/tree/main/IDEs) directory:
+Dflat provides syntax definition files in the [`/IDEs`](https://github.com/CPULL/Dflat/tree/main/IDEs) directory:
 
 * **Visual Studio Code:** Load the Dflat extension from `/IDEs/VS Code`.
 * **Notepad++:** Go to **Language** $\rightarrow$ **User Defined Language** $\rightarrow$ **Define your language...** $\rightarrow$ **Import...** and select the XML file from `/IDEs/Notepad++`.
@@ -124,5 +136,5 @@ Dflat includes syntax definitions in the [`/IDEs`](https://github.com/CPULL/Dfla
 
 ## ⏭️ Next Steps
 
-* Master the syntax, variables, and control flow in the **[Language Guide & Syntax](Language-Guide)**.
-* Learn how memory is managed deterministically in the **[Memory & Ownership Model](Memory-Model)**.
+* Learn the core syntax, type system, and control flow in the **[Language Guide & Syntax](Language-Guide)**.
+* Understand deterministic memory and ownership in the **[Memory & Ownership Model](Memory-Model)**.
