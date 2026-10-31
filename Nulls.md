@@ -1,112 +1,101 @@
 ## 7.1 Nulls
 
-Dflat distinguishes between types that are value-only by default and types that are inherently nullable. `null` represents the absence of a value or an unassigned reference.
+`null` represents the absence of a value or an unassigned reference. Basic types require an explicit `?` to accept `null`, while reference types, collections, pointers, and temporal types are nullable by default.
 
-For structured safety checks across multiple variables (combining null checks, weak reference liveness, and concurrency locks without nesting), Dflat provides the [`enforce`](Enforce) construct (7.2).
+For multi-variable null checks, weak reference validation, and lock acquisition in a single flat construct, see [`enforce`](Enforce) (7.2).
 
----
+### 7.1.1 Types and nullability
 
-### 7.1.1 Nullability by Type
-
-| Category | Types | Default State | Syntax for Nullable |
-| :--- | :--- | :--- | :--- |
-| **Basic Natives** | `i8`–`i256`, `u8`–`u256`, `uns`, `r32`, `r64`, `dec`, `bool`, `char`, `enum` | Non-nullable | `T?` (e.g., `i32?`, `bool?`) |
-| **Inherently Nullable** | `string`, `date`, `time`, `clock`, `lapse`, `addr`, pointers, classes, collections (`arr`, `vec`, `list`, `set`, `hset`, `map`, `hmap`) | Nullable (`null`) | Already nullable; **`T?` is a compile error** |
-| **Tuples** | `(T, U, ...)` | Non-nullable | Cannot be made nullable |
-
-- **Basic Natives:** Scalar types cannot hold `null` unless declared with `?`. An uninitialized non-nullable native holds its zero value.
-- **Inherently Nullable:** All reference types, collections, pointers, and temporal types are nullable from declaration. Writing `string?` or `vec<i32>?` is a compile error.
-- **Tuples:** Tuples are strictly value-aggregates and cannot be null. A tuple may, however, contain nullable components (such as `(i32?, string)`).
+- Basic native types are not nullable by default:
+  - integers (`i8`–`i256`, `u8`–`u256`, `uns`), reals (`r32`, `r64`), `dec`, `bool`, `char`, and enums;
+  - made nullable with `?`: `i32?`, `bool?`, `char?`.
+- Inherently nullable types cannot use `?`:
+  - `string`, `date`, `time`, `clock`, `lapse`, `addr`, pointers, classes, and collections (`arr`, `vec`, `list`, `set`, `hset`, `map`, `hmap`);
+  - writing `type?` on any of them is a compile error.
+- Tuples are not nullable: `(i32, string)?` is a compile error. Individual tuple elements can be nullable: `(i32?, string)`.
 
 ```
-i32 count = 0             // valid: non-nullable
-i32? limit = null         // valid: explicit nullable native
-string name = null        // valid: inherently nullable
-string? badName = null    // compile error: string? is redundant
+i32 a = 0                         // non-nullable
+i32? b = null                     // nullable native
 
-(i32, i32)? pair = null   // compile error: tuples cannot be nullable
-(i32?, i32) validPair     // valid: components may be nullable
+string s = null                   // inherently nullable
+string? badString = null          // compile error: string is already nullable
+vec<i32>? badVec = null           // compile error: collections are already nullable
+
+(i32, i32)? badTuple = null       // compile error: tuples cannot be nullable
+(i32?, string) pair = (null, "")  // valid: component is nullable
 ```
 
----
+### 7.1.2 Temporal types and strings
 
-### 7.1.2 Temporal Types and Strings
+- `date`, `time`, `clock`, and `lapse` are nullable by default and start as `null` when declared without a value.
+- Printing:
+  - a `clock` prints as its number;
+  - a `lapse` prints as its number in its own unit;
+  - `null` prints as `null`.
+- Strings: `""` and `null` are the same value. Because `string` is already nullable, `string?` is a compile error.
 
-#### Temporal Types (`date`, `time`, `clock`, `lapse`)
-- Uninitialized variables of these types start as `null`.
-- When converted to a string or printed:
-  - `clock` prints as its numeric timestamp.
-  - `lapse` prints as its number in its own unit.
-  - A `null` temporal value always prints as `"null"`.
+```
+clock c                           // starts as null
+lapse l                           // starts as null
+log(c)                            // "null"
+c = clock.now()
+log(c)                            // prints its number
 
-#### Strings
-- In Dflat, `""` (the empty string) and `null` evaluate to the **same value**.
-- Because `string` is already nullable, writing `string?` is a compile error.
-- Checking for an empty string and checking for null are identical operations:
+string text = null
+if text == "" {
+  log("empty")                    // runs: "" and null are the same value
+}
+```
+
+### 7.1.3 Operators and expressions
+
+- `?.` evaluates member access only when the target is not null; otherwise evaluates to `null`.
+- `??` evaluates the right side only when the left side is null. It unwraps a nullable type into a non-nullable target:
   ```
-  string s = null
-  if s == "" {
-    // runs: null and "" evaluate to the same value
-  }
+  i8? maybe = readByte()
+  i8 b = maybe ?? 0               // unwraps into non-nullable i8
   ```
-
----
-
-### 7.1.3 Operators and Evaluation
-
-| Operator | Name | Behavior |
-| :--- | :--- | :--- |
-| `?.` | Safe Navigation | Evaluates member access if non-null; evaluates to `null` otherwise. |
-| `??` | Null Coalescing | Returns the left-hand operand if non-null; otherwise evaluates the right-hand fallback. |
-| `??=` | Null-Coalescing Assignment | Assigns the right-hand operand only if the variable is currently `null`. |
-
-#### Unwrapping into Non-Nullable Targets
-The `??` operator unwraps a `T?` into a non-nullable target:
-```
-i8? maybe = readValue()
-i8 b = maybe ?? 0            // unwraps into a non-nullable i8
-```
-
-#### Propagation, Equality, and Ordering
-- **Arithmetic:** `null` propagates through arithmetic expressions:
+- `??=` assigns the right side only when the variable is null.
+- Arithmetic: `null` propagates through arithmetic. Any operation with a `null` operand results in `null`:
   ```
-  i32? a = null
-  var result = a + 10        // result is null of type i32?
+  i32? x = null
+  i32? y = x + 5                  // y is null
   ```
-- **Equality:** `null` equals only `null`.
-- **Ordering:** In sorted collections (`map`, `set`) and comparison operations, `null` **always sorts first** (before any non-null value).
+- Equality: `null` equals only `null`.
+- Ordering: `null` always sorts first in comparisons and sorted collections (6.2).
 
----
+### 7.1.4 Checks and identity
 
-### 7.1.4 Identity vs. Equality
-
-Dflat strictly distinguishes between identity checks and user-overloaded equality:
-
-```
-if a == null { ... }    // may call an overloaded operator == on a's type
-if a is null { ... }    // always checks the raw reference / null representation directly
-```
-
-Use `is null` when verifying physical reference absence, bypassing any custom type overrides.
-
----
-
-### 7.1.5 Object Access and Safety
-
-- **No Force-Unwrap Operator:** Dflat does not provide an unsafe force-unwrap operator (there is no `x!`).
-- **Null Object Access:** Invoking a method, accessing a field, or indexing a null object raises a `NullPointerException`.
-- **Multi-Variable Gating via `enforce`:** Rather than deep nesting or multiple manual guards, use [`enforce`](Enforce) (7.2). It validates nullability alongside lock acquisition and weak-reference liveness in a single flat construct:
+- `a == null` checks equality and may call an overloaded `operator ==` of `a`'s type.
+- `a is null` always checks the raw reference or null state directly; it never calls an overload.
+- Accessing a member or method on `null` raises a `NullPointerException`.
+- There is no force-unwrap operator (no `x!`).
 
 ```
-enforce count, target {
-  target.incrementBy(count)  // count and target are verified non-null inside the block
+if account == null { }            // calls Account.==(null) if overloaded
+if account is null { }            // checks reference directly; no overload called
+
+Account none = null
+none.balance                      // raises NullPointerException
+```
+
+### 7.1.5 Checking with `enforce`
+
+- For checking nulls together with weak references and locks, use `enforce` (7.2). It avoids nested checks and handles what can fail in trailing clauses.
+- Inside the block of an `enforce`, every variable has passed its checks and is safe to use: nullable natives are unwrapped, objects are non-null, and locks are held.
+
+```
+i32? count = readCount()
+Account account = getAccount()
+
+enforce count, account {
+  account.deposit(count)          // count is i32 here; account is non-null
 }
 null on count {
-  log("Count was missing")
+  log("missing count")
 }
-null on target {
-  log("Target was null")
+null on account {
+  log("no account")
 }
 ```
-
-For the complete specification of multi-variable safety checks, lock handling, and scoped cleanups, see [**7.2 `enforce`**](Enforce).
