@@ -1,6 +1,6 @@
 # 🌫️ Nulls and Value Safety
 
-In Dflat, `null` represents the absence of a value or an unassigned reference. The language strictly separates scalar value types from inherently nullable references, eliminating unintended null dereferences at compile time while providing expressive operators and constructs for safe access.
+In Dflat, `null` represents the absence of a value or an unassigned reference. The language strictly separates scalar value types from inherently nullable references, and provides operators and constructs for safe access. A null access that slips through is not caught at compile time: it raises `NullPointerException` at run time (6.1).
 
 ---
 
@@ -8,7 +8,7 @@ In Dflat, `null` represents the absence of a value or an unassigned reference. T
 
 Rather than deep nesting with manual `if (x != null)` checks or risky force-unwrapping, the primary idiomatic pattern in Dflat for handling nulls is the [`enforce`](Enforce) construct (7.2).
 
-`enforce` atomically verifies that variables are non-null, alive, and available, unwrapping them for the entire scope of the block while routing failures to clean trailing clauses:
+`enforce` checks its variables one by one, in the order written, that they are non-null, alive, and available (locks are taken in that order), unwrapping them for the entire scope of the block while routing failures to clean trailing clauses:
 
 ```
 i32? count = readCount()
@@ -25,7 +25,7 @@ null on account {
 }
 ```
 
-Inside the block, all enforced variables are guaranteed safe to use. If any variable fails its check, the block is skipped and the corresponding clause executes immediately. 
+Inside the block, all enforced variables are guaranteed safe to use. If a variable fails its check, every lock already taken is released, the block is skipped, and the first `null` / `lockfail` clause that matches that variable runs. If no clause matches, nothing runs and the code goes on after the `enforce`.
 
 For complete documentation on combining null checks, weak reference liveness, and lock acquisition, see [**7.2 `enforce`**](Enforce).
 
@@ -37,7 +37,7 @@ Dflat divides types into three strict categories regarding nullability:
 
 | Category | Types | Default State | Nullable Variant |
 | :--- | :--- | :--- | :--- |
-| **Basic Natives** | `i8`–`i256`, `u8`–`u256`, `uns`, `r32`, `r64`, `dec`, `bool`, `char`, `enum` | Non-nullable | `type?` (e.g. `i32?`) |
+| **Basic Natives** | `i8`–`i256`, `u8`–`u256`, `byte`, `int`, `uns`, `real`, `r16`, `r32`, `r64`, `r128`, `dec`, `bool`, `char`, `enum` | Non-nullable | `type?` (e.g. `i32?`) |
 | **Inherently Nullable** | `string`, `date`, `time`, `clock`, `lapse`, `addr`, pointers, classes, collections (`arr`, `vec`, `list`, `set`, `hset`, `map`, `hmap`) | Nullable (`null`) | **`type?` is a compile error** |
 | **Tuples** | `(T, U, ...)` | Non-nullable | **Cannot be nullable** |
 
@@ -61,18 +61,14 @@ vec<i32>? badVec = null           // compile error: collections are already null
 ```
 
 ### 2.3 Tuples
-- Tuples are value-aggregates and cannot be null as a whole:
+- Tuples cannot be null as a whole:
   ```
   (i32, i32)? badTuple = null     // compile error: tuples cannot be nullable
-  ```
-- Individual elements within a tuple can be nullable:
-  ```
-  (i32?, string) pair = (null, "") // valid: component is nullable
   ```
 
 ---
 
-## 🧵 3. The String and Temporal Equivalence
+## 🧵 3. Strings and Temporal Types
 
 ### 3.1 String-Null Equivalence
 In Dflat, `""` (the empty string) and `null` evaluate to the **same value**. Because `string` is already nullable, there is no distinct "null string" state apart from the empty string:
@@ -84,20 +80,22 @@ if text == "" {
 }
 ```
 
+A null `string` prints as nothing (`"a" + null + "b"` is `"ab"`); a null of any other type prints `null`.
+
 ### 3.2 Temporal Types (`date`, `time`, `clock`, `lapse`)
 - Variables of these types are nullable by default and initialize to `null` when declared without a value.
 - Printing behavior:
-  - `clock` prints its timestamp number.
+  - `clock` prints its counter value (a monotonic counter in 0.1 ns steps, used only for intervals; it is not a point in time, `date` is).
   - `lapse` prints its duration number along with its time unit.
   - An unassigned temporal variable prints as `"null"`.
 
 ```
-clock timestamp                   // starts as null
-lapse duration                    // starts as null
-log(timestamp)                    // prints "null"
+clock start = null                // null (a clock without a value starts as null too,
+lapse duration = null             // but reading it before assigning gives a level 1 warning)
+log(start)                        // prints "null"
 
-timestamp = clock.now()
-log(timestamp)                    // prints timestamp number
+start = Clock()
+log(start)                        // prints the counter value
 ```
 
 ---
@@ -137,12 +135,12 @@ Dflat strictly differentiates between reference identity and overloaded equality
 
 | Check | Syntax | Behavior |
 | :--- | :--- | :--- |
-| **Equality** | `a == null` | Compares value; **may call** an overloaded `operator ==` on `a`'s type. |
+| **Equality** | `a == null` | Compares value; on class objects **may call** `equals` or an overloaded `==` on `a`'s type. |
 | **Identity** | `a is null` | Strictly checks reference or null representation; **never** calls an overload. |
 
 ```
 if account == null {
-  // invokes Account.operator==(null) if defined
+  // Account.equals if defined, otherwise an == overload if defined, otherwise identity
 }
 
 if account is null {
@@ -156,8 +154,8 @@ if account is null {
 
 ### 6.1 Null Dereference
 - Accessing a field, calling a method, or indexing into a `null` object raises a runtime `NullPointerException`.
-- Dflat **does not provide** an unsafe force-unwrap operator (there is no `x!`). Use `??`, pattern checks, or `enforce`.
+- Dflat **does not provide** an unsafe force-unwrap operator: `x!` is the copy operator, not a force-unwrap. Use `??`, `?.`, or `enforce`.
 
 ### 6.2 Comparison and Sorting
 - **Equality:** `null` is equal only to `null`.
-- **Total Ordering:** In sorted collections (`map`, `set`) and comparison operations, `null` **always sorts first** before any non-null value (Specification 6.2).
+- **Total Ordering:** When sorting and in sorted collections (`map`, `set`), `null` **always sorts first**, before any non-null value (Specification 6.2.2).
