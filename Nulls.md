@@ -8,14 +8,33 @@ i8 b = maybe ?? 0                       // Unwraps into non-nullable target
 string s = null                         // Valid: strings are nullable by default ("" and null are identical)
 arr<i32> list = null                    // Valid: collections are nullable by default
 
-if item is null {
-    r.Console.log("Reference is null")
-}
+// Primary idiom: enforce guarantees non-null safety
+enforce user is not null
+user.process()                          // Safe to access with zero checks
 ```
 
 ---
 
-## 🧭 1. Type Nullability Rules
+## 🛡️ 1. Guaranteeing Safety: `enforce` (The Primary Way)
+
+The primary and most idiomatic way to guarantee null safety in Dflat is using **`enforce`**:
+
+```dflat
+fun void handleUser(User? user) {
+    // Halts or throws if null; proves to the compiler that user is non-null
+    enforce user is not null
+
+    // From this point forward, user is guaranteed safe:
+    r.Console.log(user.name)
+}
+```
+
+* **Contract & Flow Narrowing:** Once an `enforce` statement validates that a variable is not null, the compiler treats the variable as safe for the remainder of that scope.
+* **Fail-Fast:** Instead of letting execution silently continue until an accidental `NullPointerException` occurs deep in your call stack, `enforce` validates contracts right at the entry point.
+
+---
+
+## 🧭 2. Type Nullability Rules
 
 Types in Dflat fall into three distinct categories regarding nullability:
 
@@ -27,7 +46,7 @@ Types in Dflat fall into three distinct categories regarding nullability:
 
 ---
 
-## 🧵 2. The String Rule (`"" == null`)
+## 🧵 3. The String Rule (`"" == null`)
 
 In Dflat, **the empty string `""` and `null` are the exact same value**:
 * A null string pointer simply represents an empty string of length 0.
@@ -36,9 +55,9 @@ In Dflat, **the empty string `""` and `null` are the exact same value**:
 
 ---
 
-## 🔍 3. Checking for Null: `== null` vs. `is null`
+## 🔍 4. Checking for Null: `== null` vs. `is null`
 
-Dflat distinguishes between value equality and structural reference testing:
+When checking for null in conditional branches:
 
 * **`a == null`**: May invoke a custom, user-overloaded `==` operator on the target class.
 * **`a is null`**: **Always bypasses operator overloads** to perform an exact reference check against null.
@@ -56,7 +75,7 @@ if object is not null {
 
 ---
 
-## ⚡ 4. Null Operators & Expressions
+## ⚡ 5. Null Operators & Expressions
 
 ### A. Safe Navigation (`?.`)
 Safely accesses members or methods; short-circuits to `null` if the target is null:
@@ -86,17 +105,17 @@ var result = a + 10 // Evaluates to null
 
 ---
 
-## 🛡️ 5. Runtime Exceptions & Force-Unwrapping
+## 🛑 6. Runtime Exceptions & Force-Unwrapping
 
 * **`NullPointerException`**: Accessing a field or method on a `null` object raises a non-silent `NullPointerException`.
-* **No `x!` Force-Unwrap Operator:** Dflat intentionally does **not** provide a force-unwrap operator (such as `!` in Swift or `!!` in Kotlin). To unwrap a nullable value, use explicit `is null` checks, pattern matching, or the fallback coalescing operator `??`. *(The `!` operator in Dflat is reserved strictly for cloning).*
+* **No `x!` Force-Unwrap Operator:** Dflat intentionally does **not** provide a force-unwrap operator (such as `!` in Swift or `!!` in Kotlin). To unwrap a nullable value, use `enforce`, explicit `is null` checks, pattern matching, or the fallback coalescing operator `??`. *(The `!` operator in Dflat is reserved strictly for cloning).*
 * **Comparison & Ordering:**
   * `null` equals only `null`.
   * In sorted collections (`map`, `set`) and comparisons, `null` **always sorts first**.
 
 ---
 
-## 🖨️ 6. Display & Printing Behavior
+## 🖨️ 7. Display & Printing Behavior
 
 * **Temporal Types:**
   * A `clock` prints as its numeric counter value.
