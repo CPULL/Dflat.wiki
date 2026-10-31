@@ -2,7 +2,7 @@
 
 Dflat combines the clean, readable structure of **C#** with explicit type precision, deterministic memory management, and high-performance compilation via Clang.
 
-This guide covers the naming conventions, data types, control flow, and function structure.
+This guide covers naming conventions, data types, control flow, and function structure.
 
 ---
 
@@ -20,24 +20,35 @@ Dflat establishes clear naming conventions to differentiate public APIs, variabl
 
 ---
 
-## 🔢 2. Primitive Types
+## 🔢 2. Primitive & Built-In Types
 
-Dflat provides explicit, fixed-width primitive types for predictable cross-platform behavior:
+Dflat provides an extensive set of explicit, fixed-width numeric types and first-class temporal types:
 
 ### Integers
-| Type | Description | Range |
+| Type | Description | Size / Range |
 | :--- | :--- | :--- |
-| **`i8`** / **`u8`** | 8-bit signed / unsigned integer | `-128..127` / `0..255` |
-| **`i16`** / **`u16`** | 16-bit signed / unsigned integer | `-32,768..32,767` / `0..65,535` |
-| **`i32`** / **`u32`** | 32-bit signed / unsigned integer | ~`-2.1B..2.1B` / `0..4.2B` |
-| **`i64`** / **`u64`** | 64-bit signed / unsigned integer | Large 64-bit integers |
-| **`isize`** / **`usize`** | Pointer-sized integer (arch dependent) | 32-bit or 64-bit machine words |
+| **`i8`** / **`u8`** | 8-bit signed / unsigned integer | 1 byte (`-128..127` / `0..255`) |
+| **`i16`** / **`u16`** | 16-bit signed / unsigned integer | 2 bytes (`-32,768..32,767` / `0..65,535`) |
+| **`i32`** / **`u32`** | 32-bit signed / unsigned integer | 4 bytes (~`-2.1B..2.1B` / `0..4.2B`) |
+| **`i64`** / **`u64`** | 64-bit signed / unsigned integer | 8 bytes |
+| **`i128`** / **`u128`** | 128-bit signed / unsigned integer | 16 bytes (high-precision math/crypto) |
+| **`i256`** / **`u256`** | 256-bit signed / unsigned integer | 32 bytes (large-scale math/hashing) |
+| **`isize`** / **`usize`** | Pointer-sized signed / unsigned integer | Architecture-dependent (32-bit or 64-bit) |
 
-### Floating-Point
-| Type | Description | Precision |
+### High-Precision Decimal & Floating-Point
+| Type | Description | Purpose |
 | :--- | :--- | :--- |
-| **`f32`** | 32-bit single-precision float | Standard IEEE 754 single float |
-| **`f64`** | 64-bit double-precision float | Standard IEEE 754 double float |
+| **`dec`** | Exact fixed/decimal floating-point | Financial and precision math (avoids IEEE-754 float rounding errors) |
+| **`f32`** | 32-bit single-precision float | Standard IEEE-754 single float |
+| **`f64`** | 64-bit double-precision float | Standard IEEE-754 double float |
+
+### Date, Time & Durations
+Dflat treats time as a first-class language citizen:
+| Type | Description | Example Usage |
+| :--- | :--- | :--- |
+| **`date`** | Calendar date (year, month, day) | Tracking calendar events without timezone drift |
+| **`time`** | Clock time (hour, minute, second, fractional) | Wall-clock time representations |
+| **`lapse`** | Duration / elapsed time interval | Measuring elapsed time spans between timestamps |
 
 ### Boolean & Character
 * **`bool`**: `true` or `false`.
@@ -54,7 +65,7 @@ Dflat provides explicit, fixed-width primitive types for predictable cross-platf
 ### Constants & Type Inference
 ```dflat
 const i32 MAX_USERS = 100;
-const f32 PI = 3.14159;
+const dec TAX_RATE = 0.22;
 
 var count = 42;          // inferred as i32
 var message = "Hello";   // inferred as string
