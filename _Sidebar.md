@@ -1,15 +1,41 @@
-#### 🚀 Getting Started
+### 📖 Dflat Documentation
+
 * [Home](Home)
 * [Getting Started](Getting-Started)
 * [Roadmap & Vision](Roadmap)
 
+---
+
 #### 📘 Language Reference
 * [Language Guide](Language-Guide)
-* [Memory & Ownership](Memory-Model)
-* [Exceptions & Catch](Exceptions-and-Catch)
-* [Collections](Collections)
-* [Nulls](Nulls)
+* [Control Flow & Loops](Control-Flow-and-Loops)
+* [Functions & Parameters](Functions-and-Parameters)
+* [Type Markers & Ownership](Type-Markers)
+* [Memory & Ownership Model](Memory-Model)
 
-#### 📦 System & Libraries
+---
+
+#### 📦 Collections
+* [Collections Overview](Collections)
+* **Concrete Types:**
+  * [Arrays, Vectors & Lists](Collection-Sequences)
+  * [Maps (Sorted & Hash)](Collection-Maps)
+  * [Sets (Sorted & Hash)](Collection-Sets)
+* **Mechanics & Usage:**
+  * [Literals & Capacity](Collection-Literals)
+  * [Iteration & Loops](Collection-Iteration)
+  * [Views & Slicing](Collection-Views)
+  * [Keys, Hashing & Ordering](Collection-Keys)
+  * [Members & API Matrix](Collection-Members)
+* **Extensibility:**
+  * [Collection Traits](Collection-Traits)
+  * [Custom Collections](Collection-Custom)
+
+---
+
+#### ⚙️ Standard Library & Internals
 * [Standard Library](Standard-Library)
 * [Compiler Internals](Compiler-Internals)
+
+---
+* [GitHub Repository](https://github.com/CPULL/Dflat)
