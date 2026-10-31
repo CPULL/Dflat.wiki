@@ -20,10 +20,7 @@ user.process()                          // Safe to access with zero checks
 The primary and most idiomatic way to guarantee null safety in Dflat is using **`enforce`**:
 
 ```dflat
-fun void handleUser(User? user) {
-    // Halts or throws if null; proves to the compiler that user is non-null
-    enforce user is not null
-
+enforce user {
     // From this point forward, user is guaranteed safe:
     r.Console.log(user.name)
 }
