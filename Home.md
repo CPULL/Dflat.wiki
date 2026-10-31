@@ -77,5 +77,6 @@ Explore the rest of the documentation:
 * **[Getting Started](Getting-Started):** Prerequisites, building the compiler, and running your first `.df` program.
 * **[Language Guide & Syntax](Language-Guide):** Types, variables, control flow, and functions.
 * **[Memory & Ownership Model](Memory-Model):** How Dflat manages memory without a GC.
+* **[Standard Library](Standard-Library):** Core modules (Console, Math, Time, File IO, Streams, Processes).
 * **[Compiler Internals](Compiler-Internals):** Deep dive into `DFParser` and `DFCompiler` architecture.
 * **[Roadmap & Vision](Roadmap):** Upcoming features including SIMD, Inline Assembly, Vulkan, and Data Libraries.
