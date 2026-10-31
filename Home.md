@@ -41,19 +41,15 @@ Dflat does not use an interpreter or an intermediate bytecode VM. Your code take
 ```dflat
 namespace Sample;
 
-class Program
-{
-    static void Main()
-    {
+class Program {
+    static void Main()     {
         string greeting = "Hello from Dflat!";
         print(greeting);
 
         // Clean control flow and deterministic cleanup
         var numbers = [1, 2, 3, 4, 5];
-        for (int n in numbers)
-        {
-            if (n % 2 == 0)
-            {
+        for (int n in numbers) {
+            if (n % 2 == 0) {
                 print($"Even number: {n}");
             }
         }
@@ -67,10 +63,10 @@ class Program
 
 Dflat is under rapid active development:
 
-* **Language Specification:** ~90% defined
+* **Language Specification:** ~99% defined
 * **`DFParser` (Grammar & AST):** ~99% complete
-* **`DFCompiler` (C Code Generation):** ~20% complete (Actively expanding)
-* **Standard Library:** ~5% (Core primitives & I/O underway)
+* **`DFCompiler` (C Code Generation):** ~95% complete (Actively expanding)
+* **Standard Library:** ~95% (Core primitives, Math, Random, File Streams, Running external processes, Console)
 
 ---
 
