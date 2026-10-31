@@ -73,7 +73,7 @@ Before the block executes, each variable is evaluated strictly in the order writ
 
 `enforce` inspects only nullability, liveness, and locks; it does not evaluate domain readiness (such as whether an open stream has available bytes).
 
-### 2.1 Rollback on Failure
+### 2.1 Failed Acquisition and Lock Rollback
 - If any check fails, **every lock already acquired by the construct is immediately released**.
 - The first matching `null` or `lockfail` clause executes.
 - If no matching clause exists, execution skips the construct entirely and continues.
