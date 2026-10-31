@@ -28,8 +28,8 @@
   * [Keys, Hashing & Ordering](Collection-Keys)
   * [Members & API Matrix](Collection‐Members)
 * **Extensibility:**
-  * [Collection Traits](Collection-Traits)
-  * [Custom Collections](Collection-Custom)
+  * [Collection Traits](Collection‐Traits)
+  * [Custom Collections](Custom-collections)
 
 ---
 
