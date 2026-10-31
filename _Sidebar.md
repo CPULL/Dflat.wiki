@@ -26,7 +26,7 @@
   * [Iteration & Loops](Collection-Iteration)
   * [Views & Slicing](Collection‐Views)
   * [Keys, Hashing & Ordering](Collection-Keys)
-  * [Members & API Matrix](Collection-Members)
+  * [Members & API Matrix](Collection‐Members)
 * **Extensibility:**
   * [Collection Traits](Collection-Traits)
   * [Custom Collections](Collection-Custom)
