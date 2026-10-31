@@ -24,7 +24,7 @@
 * **Mechanics & Usage:**
   * [Literals & Capacity](Collection-Literals)
   * [Iteration & Loops](Collection-Iteration)
-  * [Views & Slicing](Collection-Views)
+  * [Views & Slicing](Collection‐Views)
   * [Keys, Hashing & Ordering](Collection-Keys)
   * [Members & API Matrix](Collection-Members)
 * **Extensibility:**
