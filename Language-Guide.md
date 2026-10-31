@@ -1,22 +1,28 @@
 # Dflat (D♭) Language Guide
 
-Dflat combines the clean, readable structure of **C#** with the explicit type precision and deterministic execution of **Rust and C**.
+Dflat combines the clean, readable structure of **C#** with explicit type precision, deterministic memory management, and high-performance compilation via Clang.
 
-This guide covers the core syntax, data types, control structures, and function conventions.
+This guide covers the naming conventions, data types, control flow, and function structure.
 
 ---
 
 ## 🔤 1. Naming Conventions
 
-* **Methods & Functions:** Strictly **lowercase** (e.g., `main()`, `print()`, `calculate_sum()`).
-* **Classes & Structs:** PascalCase (e.g., `Program`, `Vector3`, `HttpResponse`).
-* **Variables & Fields:** camelCase or snake_case (e.g., `itemCount`, `total_score`).
+Dflat establishes clear naming conventions to differentiate public APIs, variables, internal hooks, and types:
+
+| Construct | Convention | Example | Notes |
+| :--- | :--- | :--- | :--- |
+| **Methods & Functions** | `camelCase` | `calculateSum()`, `takeDamage()`, `main()` | Recommended to start with a lowercase letter. |
+| **Variables & Fields** | `camelCase` | `itemCount`, `playerScore` | Standard identifier format. |
+| **Constants** | `ALL_UPPERCASE` | `MAX_PLAYERS`, `DEFAULT_BUFFER_SIZE` | Compile-time and immutable constants. |
+| **Internal / Overridable Hooks** | `snake_case` | `get_hash()`, `to_string()` | Reserved for non-visible methods that override built-in behavior (e.g., overriding `.hash`). |
+| **Types (Classes, Structs, Enums)** | `PascalCase` | `Player`, `Vector3`, `HttpResponse` | Type identifiers. |
 
 ---
 
 ## 🔢 2. Primitive Types
 
-Dflat uses explicit, fixed-width primitive types to ensure deterministic behavior across platforms:
+Dflat provides explicit, fixed-width primitive types for predictable cross-platform behavior:
 
 ### Integers
 | Type | Description | Range |
@@ -24,14 +30,14 @@ Dflat uses explicit, fixed-width primitive types to ensure deterministic behavio
 | **`i8`** / **`u8`** | 8-bit signed / unsigned integer | `-128..127` / `0..255` |
 | **`i16`** / **`u16`** | 16-bit signed / unsigned integer | `-32,768..32,767` / `0..65,535` |
 | **`i32`** / **`u32`** | 32-bit signed / unsigned integer | ~`-2.1B..2.1B` / `0..4.2B` |
-| **`i64`** / **`u64`** | 64-bit signed / unsigned integer | Large integers |
-| **`isize`** / **`usize`** | Pointer-sized integer (arch dependent) | 32-bit or 64-bit |
+| **`i64`** / **`u64`** | 64-bit signed / unsigned integer | Large 64-bit integers |
+| **`isize`** / **`usize`** | Pointer-sized integer (arch dependent) | 32-bit or 64-bit machine words |
 
 ### Floating-Point
 | Type | Description | Precision |
 | :--- | :--- | :--- |
-| **`f32`** | 32-bit single-precision float | Standard IEEE 754 float |
-| **`f64`** | 64-bit double-precision float | Standard IEEE 754 double |
+| **`f32`** | 32-bit single-precision float | Standard IEEE 754 single float |
+| **`f64`** | 64-bit double-precision float | Standard IEEE 754 double float |
 
 ### Boolean & Character
 * **`bool`**: `true` or `false`.
@@ -39,17 +45,18 @@ Dflat uses explicit, fixed-width primitive types to ensure deterministic behavio
 
 ### Strings
 * **`string`**: UTF-8 encoded text string.
-* Supports string interpolation using the `$"..."` prefix:
+* Supports string interpolation with the `$"..."` prefix:
   ```dflat
   string name = "Dflat";
   print($"Hello from {name}!");
   ```
 
-### Type Inference (`var`)
-You can use `var` when the compiler can deduce the type from the initialization expression:
+### Constants & Type Inference
 ```dflat
+const i32 MAX_USERS = 100;
+const f32 PI = 3.14159;
+
 var count = 42;          // inferred as i32
-var ratio = 3.14;        // inferred as f64
 var message = "Hello";   // inferred as string
 ```
 
@@ -58,8 +65,6 @@ var message = "Hello";   // inferred as string
 ## 🔄 3. Control Flow
 
 ### `if` / `else if` / `else`
-Conditional checks use standard C-style syntax:
-
 ```dflat
 i32 score = 85;
 
@@ -78,18 +83,16 @@ else
 ```
 
 ### Loops
-Dflat supports both `while` loops and iteration loops:
-
 ```dflat
 // While loop
-i32 i = 0;
-while (i < 5)
+i32 counter = 0;
+while (counter < 5)
 {
-    print($"Count: {i}");
-    i++;
+    print($"Count: {counter}");
+    counter++;
 }
 
-// For-in loop
+// For-in iteration
 var items = [10, 20, 30];
 for (i32 val in items)
 {
@@ -97,38 +100,49 @@ for (i32 val in items)
 }
 ```
 
-`break` and `continue` work as expected to alter loop execution.
-
 ---
 
 ## 🛠️ 4. Functions and Methods
 
-All methods are defined in **lowercase**. Functions can be declared as top-level helpers or members of a `class` or `struct`.
+Methods start with a lowercase letter and use `camelCase`. 
 
-### Basic Function Signature
+### Defining Methods
 ```dflat
-// Return type, lowercase name, typed parameters
-i32 add(i32 a, i32 b)
+i32 calculateSum(i32 a, i32 b)
 {
     return a + b;
 }
 
-void log_status(string text)
+void logStatus(string text)
 {
     print($"[LOG]: {text}");
 }
 ```
 
-### Entry Point Function
-The application entry point must return an integer exit code (`i32`):
+### Internal Overrides (`snake_case`)
+Special non-visible methods that override built-in behavior use `snake_case`:
+```dflat
+class Account
+{
+    string accountId;
 
+    // Overrides the .hash property for this type
+    i32 get_hash()
+    {
+        return 42; // Custom hash computation
+    }
+}
+```
+
+### Entry Point
+The application entry point returns an integer code (`i32`):
 ```dflat
 static i32 main()
 {
-    log_status("System starting...");
-    i32 result = add(5, 7);
-    print($"Result: {result}");
-    return 0; // 0 indicates successful execution
+    logStatus("Starting application...");
+    i32 total = calculateSum(10, 25);
+    print($"Total: {total}");
+    return 0;
 }
 ```
 
@@ -136,12 +150,11 @@ static i32 main()
 
 ## 📦 5. Data Structures: `struct` vs `class`
 
-Because Dflat operates without a Garbage Collector, the choice between `struct` and `class` controls layout and memory management:
+Because Dflat operates without a Garbage Collector, the distinction between `struct` and `class` determines how memory is laid out and freed:
 
 ### `struct` (Value Types)
-* Allocated directly on the stack (or inline inside containing types).
-* Copied or moved by value.
-* Zero allocation overhead.
+* Allocated inline or on the stack.
+* Copied or moved by value with zero allocation overhead.
 
 ```dflat
 struct Point
@@ -157,9 +170,9 @@ struct Point
 }
 ```
 
-### `class` (Reference & Ownership Types)
-* Used for structured objects that manage resources.
-* Managed deterministically via RAII and ownership rules (no GC pauses).
+### `class` (Reference & Resource Types)
+* Used for objects that manage resources.
+* Deterministically managed via RAII and ownership rules (no GC pauses).
 
 ```dflat
 class Player
@@ -167,7 +180,7 @@ class Player
     string name;
     i32 health;
 
-    void take_damage(i32 amount)
+    void takeDamage(i32 amount)
     {
         health -= amount;
         if (health < 0)
@@ -182,5 +195,5 @@ class Player
 
 ## ⏭️ Next Steps
 
-* Dive deep into how memory and references are managed in the **[Memory & Ownership Model](Memory-Model)**.
-* Learn about the internal compilation steps in **[Compiler Internals](Compiler-Internals)**.
+* Discover how Dflat eliminates memory leaks without a GC in the **[Memory & Ownership Model](Memory-Model)**.
+* Understand the parser, compiler, and C transpilation in **[Compiler Internals](Compiler-Internals)**.
