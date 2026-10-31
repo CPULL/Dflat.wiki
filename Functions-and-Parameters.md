@@ -1,126 +1,147 @@
-## Functions and Parameters
-Functions in Dflat are defined using the `fun` keyword followed by the return type, function name, the parameters enclosed in parentheses, and the function body.<br>
-If a function does not return a value, the return type is omitted (`void` functions.)<br>
-Functions can return a single value, multiple values separated by commas, or a tuple.<br>
+# Functions and Parameters in Dflat (D♭)
+
+Functions and methods in Dflat combine C#-like expressiveness with Rust-style ownership mechanics and Dart-like argument flexibility.
+
+---
+
+## 🔤 1. Function Declarations & Conventions
+
+* **Naming:** Methods and functions start with a lowercase letter and use **`camelCase`** (e.g., `calculateTotal()`, `startEngine()`, `main()`).
+* **Hook Methods:** Non-visible methods that override built-in behavior use **`snake_case`** (e.g., `get_hash()`).
+* **Return Types:** The return type precedes the function name. If a function does not return a value, use `void`.
 
 ```dflat
-fun i32 Add(i32 a, i32 b) {
+// Standard function
+i32 add(i32 a, i32 b) {
     return a + b
 }
-```
 
-Functions composed by a single expression do not need a `return` statement.
-
-```dflat
-fun i32 Multiply(i32 a, i32 b) { a * b }
-```
-
-Function parameters are strictly defined to control how arguments are passed, including ownership and mutability. The function definition specifies the parameter mode, while the call site only marks special actions such as writable references or moving ownership. Parameters can be copied, passed by read-only or writable reference, borrowed as read-only or read/write, or moved via ownership transfer. Mismatched calls result in compile errors. Functions also support default values anywhere in the parameter list and named arguments. Function overloading is resolved by matching exact types or using the smallest same-family widening conversions.
-
-
-Values returned by functions transfer ownership of objects to the caller. Under the hood, failing functions return normally alongside an error register holding error records when a failure occurs.
-
-Lambdas are anonymous functions structured with parameters placed before a semicolon and mandatory captures placed after it. Listing captures is required to use outer variables, and using an unlisted outer variable causes a compile error, though unlisted local constants are automatically copied in with a warning. Captures can specify how variables are accessed, such as being borrowed, copied, moved in, or held as weak references. Function types are denoted using signatures that specify input types and return types, or void.
-
-
-### Return values
-
-```
-Single value:       fun u64 fib(u64 n) { ... }
-Void:               fun log(string msg) { }
-Multiple values:    fun i32, string getUser() { return 1, "a" }
-Tuple:              fun (i32 v, string n) getPair() { return (1, "a") }
-```
-
-
-### Parameters
-
-- **Copied Parameter** Native data types (such as integers, reals, chars, bools, enums, and pointers) are copied when defined normally.<br>
-All non class variables are passed by value: `fun f(i32 x)` x is passed by value
-
-Definition: `fun f(i32 param)` Usage: `f(value)`
-
-For object class instances, allows the caller to choose to copy the object by marking it with an exclamation mark as `obj!`.   
-```
-Item obj
-f(obj!)
-```
-The `obj!` notation, will create a copy of `obj` that will be passed to the function body.
-
-Definition: `fun f(MyClass param)` Usage: `f(myClass!)`
-
-- **Read-Only References**
-Definition: `fun f(&i32 param)` `fun f(AClass obj)` (objects are passed by read-only reference by default) Usage: `f(value)`
-Passes native data or objects by reference or as borrowed instances in a read-only manner. The function body **cannot** modify the object.
-
-- **Writable Reference**
-Definition: `fun f((&)i32 param)` `fun f((&)AClass obj)`  Usage: `f((&)value)`
-Passes native data or objects by reference or as borrowed instances with read and write permissions, which requires the caller to explicitly prefix the argument with `(&)`.
-The function body **can** modify the object.
-
-- **Volatile Read-Only**
-Definition: `fun f(volatile &i32 param)`  Usage: `f(value)`
-Defines a parameter as volatile and read-only, ensuring every access goes directly to memory without compiler caching.
-
-- **Ownership Move**
-Definition> `fun f(->Item obj)` Usage: `f(->obj)`
-Transfers ownership of an object into the function, requiring the caller to explicitly mark the argument with `->`.
-The function body becomes the owner of the object and can even destroy it, the caller should not make any assumption regarding the object passed with onwership transfer.
-
-
-The definition says how a parameter is passed, ownership included. The call marks only what the reader must notice (writing, moving) or what the caller chooses (copying).
-
-| Definition | Example | Description |
-|---|---|---|
-| `f(i32 x)` | `f(x)` | copied |
-| `f(&i32 x)` | `f(x)` | by reference, read-only |
-| `f((&)i32 x)` | `f((&)x)` | by reference, writable; `(&)` required in the call |
-| `f(volatile &i32 x)` | `f(x)` | volatile, read-only |
-| `f(Item o)` | `f(o)` | borrowed, read-only |
-| `f((&)Item o)` | `f((&)o)` | borrowed, read/write; `(&)` required in the call |
-| `f(Item o)` | `f(o!)` | copied by the caller, not part of the definition |
-| `f(->Item o)` | `f(->o)` | ownership moves; `->` required in the call |
-
-- Native data: integers, reals, chars, bools, enums, pointers. Objects: class instances.
-- A mismatched call is a compile error.
-- Defaults anywhere; named arguments when needed (`hello(age: 27)`).
-
-
-### Default Values and Named Arguments
-- **Default Values**: Optional parameters can specify default values using `=`. Parameters with defaults can appear anywhere as long there is no ambiguity.
-- **Named Arguments**: Arguments can be passed explicitly by name, allowing out-of-order arguments or skipping optional parameters.
-
-```dflat
-fun bool Connect(string host = "localhost", u16 port = 80, bool secure = false) {
-    // ...
-}
-
-// Usage with named arguments
-Connect(port: 443, secure: true)
-```
-
-### Variadic Arguments
-Functions can accept a variable number of arguments using the variadic prefix (`...`).
-
-```dflat
-fun LogAll(string level, ...string messages) {
-    for string msg in messages {
-        Print($"{level}: {msg}");
-    }
+// Void procedure
+void logMessage(string msg) {
+    print($"[LOG]: {msg}")
 }
 ```
 
-it is equivalent to passing a collection of items.
+---
 
+## 📥 2. Parameters & Arguments
 
-### Generic Functions
-Functions can be parameterized over types using angle brackets (`<T>`), supporting type constraints and inference.
+### A. Default Parameter Values
+Parameters can provide default fallback values. When calling, parameters with defaults are optional:
 
 ```dflat
-fun Item Max<Item>(Item first, Item second) where Item : Comparable {
-  return first > second ? { first, second }
+void connect(string host, i32 port = 8080, bool useSsl = true) {
+    print($"Connecting to {host}:{port} (SSL: {useSsl})")
+}
+
+// Valid calls:
+connect("localhost")
+connect("127.0.0.1", 9000)
+connect("api.example.com", 443, true)
+```
+
+### B. Named Arguments (`paramName: value`)
+Arguments can be passed by name using the `name: value` syntax. This improves readability and allows skipping intermediate optional parameters:
+
+```dflat
+// Target specific parameters by name
+connect("api.service.com", useSsl: false)
+
+// Order-independent when named
+File.getAllFiles("/d:/data", recursive: true, match: "*.df")
+```
+
+### C. Variadic Parameters (`Type v...`)
+To accept a variable number of arguments of the same type, use the `...` variadic syntax:
+
+```dflat
+// Accepts two or more values
+r64 min(r64 v...) {
+    // Computes smallest value across all arguments passed
+}
+
+// Calling variadic functions:
+var smallest = min(10.5, 4.2, 18.9, 2.1)
+```
+
+---
+
+## 🏷️ 3. Ownership in Parameters (`->`, `&`, `@`)
+
+Because Dflat operates without a Garbage Collector, parameter annotations specify **who owns the memory**:
+
+### A. Moving Ownership (`->T`)
+Prefixing a parameter with `->` means the function takes **exclusive ownership** of the object. The caller transfers the object and can no longer access it:
+
+```dflat
+class Mesh {
+    string name
+}
+
+void uploadToGpu(->Mesh mesh) {
+    // mesh is exclusively owned here
+    print($"Uploaded {mesh.name}")
+    // mesh is deterministically freed at function exit
+}
+
+// Calling with move:
+Mesh myMesh = Mesh { name: "Cube" }
+uploadToGpu(->myMesh)
+// myMesh is now invalid in the caller
+```
+
+### B. Borrowing (`&T`)
+Prefixing a parameter with `&` indicates a **borrow**. The function receives temporary access to inspect or use the object without taking ownership:
+
+```dflat
+void render(&Mesh mesh) {
+    print($"Rendering: {mesh.name}")
+}
+
+// Calling with borrow:
+render(myMesh) // myMesh remains owned and valid in the caller
+```
+
+### C. Counted References (`@T` and `(@)T`)
+For shared resources, parameters can accept read-only (`@T`) or read/write (`(@)T`) reference-counted pointers:
+
+```dflat
+void shareResource(@Texture texture) {
+    // Increments usage count; freed when all holders release it
 }
 ```
- 
-### Function Overloading
-Multiple functions may share the same identifier provided their parameter signatures (types, arity, or order) are distinct. Return types alone do not differentiate overloads.
+
+---
+
+## 🔌 4. External C Functions (`extern fun`)
+
+Dflat allows direct declaration of foreign C functions for native interop (such as Vulkan, DirectX, or libc):
+
+```dflat
+// Functions returning values
+extern fun bool gfx_is_available()
+extern fun i32 gfx_display_count()
+extern fun addr gfx_context_create()
+
+// Functions with no return value (void is implied)
+extern fun gfx_context_destroy(addr ctx)
+extern fun gfx_release(addr ctx, u64 handle)
+
+// Buffers across C boundaries
+extern fun i32 gfx_display_name(i32 index, arr<u8> buffer)
+```
+
+---
+
+## 🎯 5. The Application Entry Point (`main`)
+
+Executable programs use `main` returning an `i32` exit code:
+
+```dflat
+static i32 main() {
+    print("Application running...")
+    return 0 // Success exit code
+}
+```
+
+*(For single-file scripts, top-level code can be written directly without defining an explicit `main` function).*
