@@ -1,4 +1,4 @@
-text = """# Getting Started with Dflat (D♭)
+# Getting Started with Dflat (D♭)
 
 This guide walks you through downloading the pre-built compiler, writing your first Dflat program, and compiling it to native machine code.
 
@@ -105,6 +105,4 @@ Dflat provides syntax definition files in the `/IDEs` directory:
 ## ⏭️ Next Steps
 
 - Learn the core syntax, type system, and control flow in the [Language Guide](Language-Guide).
-- Understand deterministic memory and ownership in the [Memory & Ownership Model](Memory-Model)."""
-
-print(text)
+- Understand deterministic memory and ownership in the [Memory & Ownership Model](Memory-Model).
